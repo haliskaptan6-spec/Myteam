@@ -274,6 +274,12 @@ svg.rsvg2{width:100%;height:auto;max-height:280px;display:block;background:none;
 .rvk4>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.rvk4 b{display:block;font-size:22px}.rvk4 span{font-size:11px;color:var(--muted)}
 table.rvt{min-width:0;font-size:13px}.rvt th,.rvt td{padding:4px 7px;text-align:center}.rvt th:first-child{text-align:left}.rvt tr.tot td,.rvt tr.tot th{background:var(--court)}.rvt tr.sel td{background:var(--accent-bg)}.rvt tr.wz th,.rvt tr.wz td{background:#f6d4d4;color:#7a0f14;font-weight:600}
 .sdl table.rvt th,.sdl table.rvt td{padding:4px 5px}.sdn{padding:2px 5px!important}.sdg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:10px}.sdr{order:-1;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:900px){.sdr{grid-template-columns:1fr}}#sdvid{max-height:72vh}.sdn{border:0;background:none;padding:2px 8px;cursor:pointer;color:inherit;font:inherit;text-decoration:underline;border-radius:6px;min-height:0}.sdn.on{background:var(--accent);color:#fff;text-decoration:none}#sdp .sdrow{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;width:100%;text-align:left;padding:6px 10px;margin:2px 0;font-size:13px}#sdp .sdrow.on{border-color:var(--accent);background:var(--accent-bg)}#sdp{max-height:440px;overflow:auto;margin-top:0}@media(max-width:900px){#sdp{max-height:46vh}}
+main:has(#tab-home:not([hidden]) #hs-vm:not([hidden])){max-width:1560px}
+.vmg{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}.vml{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.vmrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;padding:0 8px;border-bottom:1px solid var(--line)}.vmrow.on{background:var(--accent-bg)}.vmrow button{border:0;background:none;text-align:left;padding:5px 0;min-height:30px;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vmrow.no button{color:var(--muted)}.vmrow span{font-size:11px;color:var(--muted);white-space:nowrap}
+.vmw{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}.vmw video{width:100%;height:100%;display:block;object-fit:contain}.vmw img{position:absolute;left:1.2%;top:2%;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+.vmt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}.vmt td{padding:4px 6px;border:0;border-bottom:1px solid var(--line);white-space:normal}.vmt input[type=number]{width:70px}.vmt button{white-space:nowrap}.vmt td:nth-child(n+3){width:1%;white-space:nowrap}
+@media (max-width:900px){.vmg{grid-template-columns:minmax(0,1fr)}}
 .pak{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.pak div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pak b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.pak span{font-size:12px;color:var(--muted)}
 .pag{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:6px}.pac{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.pac h3{margin:0 0 8px;font-size:15px;font-weight:500}.pac svg{display:block;width:100%;height:auto;border:0;background:none;border-radius:0;cursor:default}.pac svg text{font-family:inherit;fill:var(--text)}.pac svg text.m{fill:var(--muted)}
 .paleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:6px}.paleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
@@ -389,7 +395,7 @@ main{max-width:none!important}
 <div id="tab-home" role="tabpanel" aria-label="Ana sayfa">
 <div class="hm">
 <nav class="hnav" id="hnav" aria-label="Ana menü">
-<button data-hs="sheets">SHEETLER</button><button data-hs="teams">TAKIMLAR</button><button data-hs="scoutlib">SCOUTLAR</button><button data-hs="pa">PLAYER ANALYSIS</button><button data-hs="video">VIDEO CAPTURE</button><button data-hs="convert">CONVERT</button><button data-hs="scout">SCOUTING</button>
+<button data-hs="sheets">SHEETLER</button><button data-hs="teams">TAKIMLAR</button><button data-hs="scoutlib">SCOUTLAR</button><button data-hs="pa">PLAYER ANALYSIS</button><button data-hs="vm">VIDEO MONTAGE</button><button data-hs="video">VIDEO CAPTURE</button><button data-hs="convert">CONVERT</button><button data-hs="scout">SCOUTING</button>
 </nav>
 <div class="hmain">
 <section id="hs-matches" hidden><h1 class="sh">MAÇLAR</h1>
@@ -452,6 +458,20 @@ main{max-width:none!important}
 <div id="sdp"></div></div></div>
 </div></section>
 <section id="hs-pa" hidden><h1 class="sh">PLAYER ANALYSIS</h1><div id="pa-body"></div></section>
+<section id="hs-vm" hidden><h1 class="sh">VIDEO MONTAGE</h1>
+<p class="lbl" style="margin:0 0 8px">Yüklü scoutlardan oyuncu videosu: takımı, oyuncuyu, skill ve kodu seç; her maçın videosunu göster; klipler sırayla oynar. Sol üste ısı haritası ya da kendi görselini koyabilir, sonucu video dosyası olarak kaydedebilirsin.</p>
+<div id="vm-top"></div>
+<div class="vmg">
+<div><div id="vm-sum" class="row" style="margin-bottom:6px"></div><div class="vml" id="vm-list"></div></div>
+<div>
+<div class="vmw" id="vmw"><video id="vmv" playsinline controls></video><img id="vmo" alt="" hidden></div>
+<div class="row" style="margin-top:8px"><button id="vmprev">Önceki</button><button id="vmplay">Hepsini oynat</button><button id="vmnext">Sonraki</button><button id="vmrec" style="margin-left:auto">Videoyu kaydet</button></div>
+<p id="vm-msg" class="lbl" role="status" style="margin:6px 0 0;min-height:18px"></p>
+<div class="qbox" style="margin-top:8px" id="vm-ov"></div>
+</div>
+</div>
+<input type="file" id="vmvf" accept="video/*" multiple hidden><input type="file" id="vmvf1" accept="video/*" hidden><input type="file" id="vmimgf" accept="image/*" hidden>
+</section>
 <section id="hs-season" hidden><h1 class="sh">SEZON</h1><p class="lbl" style="margin:0 0 4px">Kayıtlar son güncelleme tarihine göre sezonlara ayrılır (sezon Ağustos'ta başlar).</p><div id="hl-season"></div></section>
 <section id="hs-sheets"><h1 class="sh">SHEETLER</h1>
 <div class="mods">
@@ -3378,7 +3398,7 @@ var out=[],lab={};
 items.forEach(function(x){var A=sdActs(x),ax=(HMX[x.id]||{}).ax,me=ti[x.id],srv=null,cst=null;
 A.forEach(function(a,i){if(a.sk==="S"){srv=a.tm;cst=a.st;}if(a.sk!=="A"||a.tm!==me)return;var e=ax?ax[i]:null;
 var raw=a.cb||"?",ck=CBA[raw]||raw;(lab[ck]=lab[ck]||{})[raw]=1;
-out.push({g:x.id+"|"+a.st+"|"+a.tm,no:a.no,cb:ck,ev:a.ev,sz:a.sz||"",ez:a.ez||"",sb:e?e[0]:"",cs:e?e[1]:0,ce:e?e[2]:0,rot:e?(e[3]||0):0,so:srv!==null&&cst===a.st&&srv!==a.tm});});});
+out.push({k:x.id+":"+i,g:x.id+"|"+a.st+"|"+a.tm,no:a.no,cb:ck,ev:a.ev,sz:a.sz||"",ez:a.ez||"",sb:e?e[0]:"",cs:e?e[1]:0,ce:e?e[2]:0,rot:e?(e[3]||0):0,so:srv!==null&&cst===a.st&&srv!==a.tm});});});
 HML={};Object.keys(lab).forEach(function(k){HML[k]=Object.keys(lab[k]).sort().join(" / ");});
 var P=hmPts(out);out.forEach(function(a,i){a.p=P[i];
 if(a.p&&a.p.b&&!a.p.c){var w=/[A-D]/.test(a.sb)?24:52,fx=Math.sin((i+1)*12.9898)*43758.5453,fy=Math.sin((i+1)*78.233)*43758.5453;a.p.b=[Math.min(514,Math.max(166,a.p.b[0]+((fx-Math.floor(fx))*2-1)*w)),Math.min(794,Math.max(446,a.p.b[1]+((fy-Math.floor(fy))*2-1)*w))];}});
@@ -3434,13 +3454,15 @@ h+='<p class="lbl" style="margin-top:10px;font-size:12px">'+(more?'En çok atak 
 return h;}
 /* ---- Rotation Detail: HEAT MAP kutularını scouttan doldur ---- */
 var HD=null; /* {i:kutu, t:takım, no:forma, cb:[QUICK kodları, HIGH BALL kodları], rot, so} */
-function hmImage(L,title,sub,cb){
+function hmImage(L,title,sub,cb,small){
 var n=L.length,k=0,e=0;L.forEach(function(a){if(a.ev==="#")k++;if(a.ev==="="||a.ev==="/")e++;});
 function tx(y,sz,w,col,t){return '<text x="300" y="'+y+'" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="'+sz+'" font-weight="'+w+'" fill="'+col+'">'+esc(t)+'</text>';}
 var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">'+hmDefs()+'<rect width="600" height="800" fill="#fff"/>'+tx(52,32,700,"#0d1822",String(title).slice(0,30))+tx(92,25,400,"#587086",String(sub).slice(0,44))+tx(130,24,400,"#587086",n+" atak · sayı %"+rvF(rvPct(k,n))+" · verim %"+rvF(rvPct(k-e,n)))+'<g transform="translate(0,176) scale(1.3636) translate(-120,-424)">'+hmCourtIn(L,false,"#9fc0d6","#0d1822")+'</g></svg>';
+var CW=600,CH=800;
+if(small){CW=440;CH=466;svg='<svg xmlns="http://www.w3.org/2000/svg" width="440" height="466" viewBox="0 0 440 466">'+hmDefs()+'<rect width="440" height="466" fill="#fff"/><text x="220" y="24" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#0d1822">'+esc((title+(sub?" · "+sub:"")).slice(0,42))+'</text><text x="220" y="46" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" fill="#587086">'+esc(n+" atak · sayı %"+rvF(rvPct(k,n))+" · verim %"+rvF(rvPct(k-e,n)))+'</text><g transform="translate(-120,-364)">'+hmCourtIn(L,false,"#9fc0d6","#0d1822")+'</g></svg>';}
 var im=new Image();
 im.onerror=function(){cb(null);};
-im.onload=function(){var u=null;try{var c=document.createElement("canvas");c.width=600;c.height=800;c.getContext("2d").drawImage(im,0,0,600,800);[0.85,0.7,0.55].some(function(q){u=c.toDataURL("image/jpeg",q);return u.length<=170000;});}catch(x){u=null;}cb(u);};
+im.onload=function(){var u=null;try{var c=document.createElement("canvas");c.width=CW;c.height=CH;c.getContext("2d").drawImage(im,0,0,CW,CH);[0.85,0.7,0.55].some(function(q){u=c.toDataURL("image/jpeg",q);return u.length<=170000;});}catch(x){u=null;}cb(u);};
 im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}
 function hdData(){
 var I=paIndex(),T=I.teams[HD.t];if(!T)return null;
@@ -3493,6 +3515,147 @@ if(t.id==="hdt"){HD.t=t.value;HD.cb=[{},{}];}else if(t.id==="hdno"){HD.no=t.valu
 hdRender();});
 $("tab-rot").addEventListener("click",function(e){var b=e.target.closest("button"),a;if(b&&(a=b.getAttribute("data-hmauto"))!==null)hdOpen(+a);});
 $("tab-rot").addEventListener("change",function(e){var t=e.target;if(R&&t.getAttribute&&t.getAttribute("data-hn")==="no"&&String(t.value).trim()&&paTeams().length)hdOpen(+t.getAttribute("data-hi"));});
+})();
+/* ---- VIDEO MONTAGE: scout aksiyonlarından klip listesi, sırayla oynatma, sol üstte görsel, dosyaya kayıt ---- */
+var VM={t:"",ms:{},no:{},sk:{A:1},cb:{},ev:{},off:{},vids:{},list:[],cur:-1,auto:false,stop:null,src:null,pick:null,ov:"none",img:"",heat:"",hsig:"",rec:null};
+function vmCfg(){var t=libT(true);if(!t.d.vm||typeof t.d.vm!=="object")t.d.vm={b:3,a:4,s:22};return t.d.vm;}
+function vmMsg(t){$("vm-msg").textContent=t||"";}
+function vmDur(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(c<10?"0":"")+c;}
+function vmData(){
+var I=paIndex();
+if(!I.teams[VM.t]){var T0=paTeams().slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0];VM.t=T0?T0.k:"";VM.ms={};VM.no={};VM.cb={};VM.off={};}
+var T=I.teams[VM.t];if(!T)return null;
+var its=I.items.filter(function(x){return T.ids[x.id]!==undefined;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;}),all=[];
+its.forEach(function(x,mi){if(rvOn(VM.ms)&&!VM.ms[x.id])return;var me=T.ids[x.id];
+sdActs(x).forEach(function(a,i){if(a.tm!==me)return;all.push({x:x,a:a,k:x.id+":"+i,cb:CBA[a.cb]||a.cb||"",me:me,mi:mi});});});
+return {T:T,its:its,all:all};}
+function vmPlayable(c){return !!VM.vids[c.x.id]&&c.a.t!=null;}
+function vmRender(){
+var D=vmData(),top=$("vm-top");
+if(!D){top.innerHTML='<div class="empty">Önce SCOUTLAR bölümünden (ya da Rotation Detail sayfasından) scout yükle.</div>';$("vm-list").innerHTML="";$("vm-sum").innerHTML="";$("vm-ov").innerHTML="";return;}
+var cfg=vmCfg(),T=D.T;
+function chips(lab,attr,keys,sel,name,cnt){return '<div class="row" style="margin-top:8px"><span class="lbl">'+lab+'</span><button class="rb2'+(!rvOn(sel)?" on":"")+'" data-'+attr+'="ALL">Tümü</button>'+keys.map(function(k){return '<button class="rb2'+(sel[k]?" on":"")+'" data-'+attr+'="'+esc(k)+'">'+esc(name(k))+' <small>'+cnt[k]+'</small></button>';}).join("")+'</div>';}
+var h='<div class="row"><label class="lbl" for="vmt">Takım</label><select id="vmt">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===VM.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select><button id="vmvall">Videoları seç (birden fazla)</button></div>';
+h+='<div class="qbox" style="margin-top:8px"><b>Maçlar ve videoları</b><table class="vmt"><tbody>'+D.its.map(function(x){var ti=T.ids[x.id],d=(x.dt||"").split("-"),vd=VM.vids[x.id],on=!rvOn(VM.ms)||VM.ms[x.id];
+return '<tr><td><label class="scl"><input type="checkbox" data-vmm="'+x.id+'"'+(on?" checked":"")+'> '+esc((x.teams[1-ti]||"?"))+(d.length===3?" · "+d[2]+"."+d[1]:"")+'</label></td><td>'+(vd?esc(vd.name):'<span class="lbl">'+(x.vid?"scouttaki ad: "+esc(x.vid):"video seçilmedi")+'</span>')+'</td><td><button data-vmvid="'+x.id+'">'+(vd?"Değiştir":"Video seç")+'</button></td><td><label class="lbl">Kaydırma (sn) <input type="number" step="0.5" data-vmvo="'+x.id+'" value="'+(+x.vo||0)+'"></label></td></tr>';}).join("")+'</tbody></table></div>';
+var sc={},nc={},cc={},ec={},lab={};
+D.all.forEach(function(c){sc[c.a.sk]=(sc[c.a.sk]||0)+1;});
+var A1=D.all.filter(function(c){return !rvOn(VM.sk)||VM.sk[c.a.sk];});
+A1.forEach(function(c){nc[c.a.no]=(nc[c.a.no]||0)+1;});
+Object.keys(VM.no).forEach(function(k){if(!nc[k])delete VM.no[k];});
+var A2=A1.filter(function(c){return !rvOn(VM.no)||VM.no[c.a.no];});
+A2.forEach(function(c){if(!c.cb)return;cc[c.cb]=(cc[c.cb]||0)+1;(lab[c.cb]=lab[c.cb]||{})[c.a.cb]=1;});
+Object.keys(VM.cb).forEach(function(k){if(!cc[k])delete VM.cb[k];});
+var A3=A2.filter(function(c){return !rvOn(VM.cb)||VM.cb[c.cb];});
+A3.forEach(function(c){ec[c.a.ev]=(ec[c.a.ev]||0)+1;});
+Object.keys(VM.ev).forEach(function(k){if(!ec[k])delete VM.ev[k];});
+var F=A3.filter(function(c){return !rvOn(VM.ev)||VM.ev[c.a.ev];});
+h+=chips("Skill","vmsk",SDS.map(function(q){return q[0];}).filter(function(k){return sc[k];}),VM.sk,function(k){return SDS.filter(function(q){return q[0]===k;})[0][1];},sc);
+h+=chips("Oyuncu","vmno",Object.keys(nc).sort(function(a,b){return +a-+b;}),VM.no,function(k){var q=T.pl[k];return k+" "+((q&&q.name)||"");},nc);
+var ck=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]||(a<b?-1:1);});
+if(ck.length)h+=chips("Kod","vmcb",ck,VM.cb,function(k){return Object.keys(lab[k]).sort().join(" / ");},cc);
+h+=chips("Sonuç","vmev",RVE.filter(function(e){return ec[e];}),VM.ev,function(k){return k;},ec);
+top.innerHTML=h;
+VM.list=F;if(VM.cur>=F.length)VM.cur=-1;
+var sel=F.filter(function(c){return !VM.off[c.k];}),play=sel.filter(vmPlayable),novid={},not=0;
+sel.forEach(function(c){if(!VM.vids[c.x.id])novid[c.x.id]=1;else if(c.a.t==null)not++;});
+$("vm-sum").innerHTML='<label class="lbl">Oynat <input type="number" id="vmb" min="0" max="30" step="0.5" value="'+cfg.b+'"> sn önce</label><label class="lbl"><input type="number" id="vma" min="0.5" max="30" step="0.5" value="'+cfg.a+'"> sn sonra</label><span class="lbl">Seçili '+sel.length+'/'+F.length+' ('+vmDur(play.length*(+cfg.b+ +cfg.a))+')</span><button id="vmallon">Hepsini seç</button><button id="vmalloff">Hiçbiri</button>';
+var nv=Object.keys(novid).length,lh="";
+if(nv)lh+='<p class="lbl" style="margin:8px;color:var(--danger)">'+nv+' maçın videosu seçilmedi; o maçların klipleri atlanır.</p>';
+if(not)lh+='<p class="lbl" style="margin:8px">'+not+' aksiyonun scoutta video zamanı yok; atlanır.</p>';
+F.forEach(function(c,i){var a=c.a;lh+='<div class="vmrow'+(i===VM.cur?" on":"")+(vmPlayable(c)?"":" no")+'"><input type="checkbox" data-vmk="'+c.k+'"'+(VM.off[c.k]?"":" checked")+' aria-label="Klibi dahil et"><button data-vmi="'+i+'">'+esc((c.me===0?"*":"a")+(a.no.length<2?"0":"")+a.no+a.sk+a.ty+a.ev+(a.cb?" "+a.cb:"")+(a.sz||a.ez?" "+(a.sz||"·")+"→"+(a.ez||"·"):""))+'</button><span>M'+(c.mi+1)+' S'+esc(a.st)+' '+a.hs+'-'+a.as+' '+sdTime(a.t)+'</span></div>';});
+$("vm-list").innerHTML=F.length?lh:'<div class="empty">Bu seçimde aksiyon yok.</div>';
+$("vm-ov").innerHTML='<b>Sol üstteki görsel</b><div class="row" style="margin-top:6px"><select id="vmov" aria-label="Görsel türü"><option value="none"'+(VM.ov==="none"?" selected":"")+'>Görsel yok</option><option value="heat"'+(VM.ov==="heat"?" selected":"")+'>Isı haritası (seçili ataklardan)</option><option value="img"'+(VM.ov==="img"?" selected":"")+'>Kendi görselim</option></select><button id="vmimgb">Görsel yükle</button><label class="lbl">Boyut <input type="range" id="vmsz" min="10" max="40" value="'+cfg.s+'"></label></div><p class="lbl" id="vm-ovn" style="margin:6px 0 0"></p>';
+vmOverlay(D,sel);vmUi();}
+function vmOverlay(D,sel){
+var o=$("vmo"),cfg=vmCfg(),note=$("vm-ovn");
+function show(src){if(src){o.src=src;o.style.width=cfg.s+"%";o.hidden=false;}else o.hidden=true;}
+if(VM.ov==="img"){show(VM.img);if(note)note.textContent=VM.img?"":"\"Görsel yükle\" ile bir resim seç.";return;}
+if(VM.ov!=="heat"){show("");if(note)note.textContent="";return;}
+var keys={},n=0;sel.forEach(function(c){if(c.a.sk==="A"){keys[c.k]=1;n++;}});
+if(!n){show("");if(note)note.textContent="Isı haritası için seçili klipler arasında atak olmalı.";return;}
+if(!hmLoad(D.its,vmRender)){if(note)note.textContent="Scout dosyaları okunuyor...";return;}
+var L=hmList(D.its,D.T.ids).filter(function(a){return keys[a.k];}),nos=Object.keys(VM.no),q=nos.length===1?D.T.pl[nos[0]]:null;
+var title=nos.length===1?nos[0]+" "+((q&&q.name)||""):D.T.name,sub=Object.keys(VM.cb).map(hmL).join(", "),sig=title+"|"+sub+"|"+L.length+"|"+Object.keys(keys).join(",").length+"|"+L.map(function(a){return a.k;}).slice(0,400).join(",");
+if(note)note.textContent=L.length+" atağın ısı haritası. Seçimi değiştirince kendiliğinden yenilenir.";
+if(sig===VM.hsig&&VM.heat){show(VM.heat);return;}
+VM.hsig=sig;hmImage(L,title,sub,function(u){if(VM.hsig!==sig)return;VM.heat=u||"";if(VM.ov==="heat")show(VM.heat);},true);}
+function vmUi(){
+$("vmplay").textContent=VM.auto&&!VM.rec?"Durdur":"Hepsini oynat";$("vmrec").textContent=VM.rec?"Kaydı bitir ve indir":"Videoyu kaydet";
+$("vmplay").disabled=!!VM.rec;
+var rs=$("vm-list").querySelectorAll(".vmrow");for(var i=0;i<rs.length;i++)rs[i].classList.toggle("on",i===VM.cur);
+if(rs[VM.cur]&&rs[VM.cur].scrollIntoView)rs[VM.cur].scrollIntoView({block:"nearest"});}
+function vmPlay(i){
+var c=VM.list[i],v=$("vmv");if(!c)return;VM.cur=i;vmUi();
+if(!vmPlayable(c)){vmMsg(!VM.vids[c.x.id]?"Bu maç için video seçilmedi: "+libLab(c.x):"Bu aksiyonun scoutta video zamanı yok.");return;}
+var cfg=vmCfg(),t0=c.a.t+(+c.x.vo||0),st=Math.max(0,t0-(+cfg.b||0)),en=t0+(+cfg.a||0);
+vmMsg((i+1)+"/"+VM.list.length+" · "+libLab(c.x));
+if(VM.rec&&VM.rec.mr.state==="recording")try{VM.rec.mr.pause();}catch(e){}
+function go(){VM.stop=en;try{v.currentTime=st;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+if(VM.src!==c.x.id){VM.src=c.x.id;VM.stop=null;v.onloadedmetadata=function(){v.onloadedmetadata=null;go();};v.src=VM.vids[c.x.id].url;}else go();}
+function vmStep(d){var i=VM.cur+d;while(i>=0&&i<VM.list.length&&(VM.off[VM.list[i].k]||!vmPlayable(VM.list[i])))i+=d;if(i>=0&&i<VM.list.length){vmPlay(i);return true;}return false;}
+function vmEnd(){var v=$("vmv");VM.auto=false;VM.stop=null;try{v.pause();}catch(e){}if(VM.rec)vmRecStop(true);vmUi();}
+function vmLeave(){if(VM.rec)vmRecStop(false);VM.auto=false;VM.stop=null;var v=$("vmv");if(v&&!v.paused)v.pause();}
+function vmRecStart(){
+var v=$("vmv"),mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m);})[0];
+if(!mime){vmMsg("Bu tarayıcı video kaydını desteklemiyor. Chrome ya da Edge kullan.");return;}
+var cv=document.createElement("canvas");cv.width=1280;cv.height=720;var g=cv.getContext("2d"),st=cv.captureStream(30);
+try{if(!VM.ac){var AC=window.AudioContext||window.webkitAudioContext;VM.ac=new AC();VM.an=VM.ac.createMediaElementSource(v);VM.ad=VM.ac.createMediaStreamDestination();VM.an.connect(VM.ad);VM.an.connect(VM.ac.destination);}
+VM.ac.resume();VM.ad.stream.getAudioTracks().forEach(function(t){st.addTrack(t);});}catch(e){}
+var mr;try{mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:6000000});}catch(e){vmMsg("Video kaydı başlatılamadı.");return;}
+var R2={mr:mr,chunks:[],save:false,mime:mime,raf:0};
+mr.ondataavailable=function(e){if(e.data&&e.data.size)R2.chunks.push(e.data);};
+mr.onstop=function(){cancelAnimationFrame(R2.raf);
+if(R2.save&&R2.chunks.length){var b=new Blob(R2.chunks,{type:mime.split(";")[0]}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="montaj-"+String((paIndex().teams[VM.t]||{}).name||"saha").replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+/g,"-")+"."+(mime.indexOf("mp4")>=0?"mp4":"webm");document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},60000);vmMsg("Video kaydedildi: "+a.download+" (İndirilenler klasörü).");}
+else vmMsg("Kayıt iptal edildi.");};
+function draw(){if(VM.rec!==R2)return;g.fillStyle="#000";g.fillRect(0,0,1280,720);
+if(v.videoWidth){var s=Math.min(1280/v.videoWidth,720/v.videoHeight),w=v.videoWidth*s,hh=v.videoHeight*s;try{g.drawImage(v,(1280-w)/2,(720-hh)/2,w,hh);}catch(e){}}
+var o=$("vmo");if(!o.hidden&&o.naturalWidth){var ow=1280*(+vmCfg().s||22)/100;g.drawImage(o,1280*0.012,720*0.02,ow,ow*o.naturalHeight/o.naturalWidth);}
+R2.raf=requestAnimationFrame(draw);}
+VM.rec=R2;VM.auto=true;VM.cur=-1;mr.start(1000);try{mr.pause();}catch(e){}draw();vmUi();
+vmMsg("Kayıt sürüyor: klipler gerçek hızında oynar. Bu pencereyi açık ve önde tut.");
+if(!vmStep(1)){vmRecStop(false);vmMsg("Kaydedilecek klip yok: maç videosu seçili ve video zamanı olan klip bulunamadı.");}}
+function vmRecStop(save){var R2=VM.rec;if(!R2)return;R2.save=!!save;VM.rec=null;VM.auto=false;VM.stop=null;try{$("vmv").pause();}catch(e){}try{if(R2.mr.state!=="inactive")R2.mr.stop();}catch(e){}vmUi();}
+(function(){
+var root=$("hs-vm"),v=$("vmv");
+function setVid(id,f){var old=VM.vids[id];if(old)try{URL.revokeObjectURL(old.url);}catch(e){}VM.vids[id]={url:URL.createObjectURL(f),name:f.name};if(VM.src===id)VM.src=null;}
+function tog(o,a){if(a==="ALL"){Object.keys(o).forEach(function(k){delete o[k];});}else if(o[a])delete o[a];else o[a]=1;}
+root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
+if((a=b.getAttribute("data-vmsk"))){tog(VM.sk,a);VM.cur=-1;vmRender();return;}
+if((a=b.getAttribute("data-vmno"))){tog(VM.no,a);VM.cur=-1;vmRender();return;}
+if((a=b.getAttribute("data-vmcb"))){tog(VM.cb,a);VM.cur=-1;vmRender();return;}
+if((a=b.getAttribute("data-vmev"))){tog(VM.ev,a);VM.cur=-1;vmRender();return;}
+if((a=b.getAttribute("data-vmvid"))){VM.pick=a;$("vmvf1").click();return;}
+if((a=b.getAttribute("data-vmi"))!==null){if(VM.rec)return;VM.auto=false;vmPlay(+a);return;}
+if(b.id==="vmvall"){$("vmvf").click();return;}
+if(b.id==="vmimgb"){$("vmimgf").click();return;}
+if(b.id==="vmallon"){VM.off={};vmRender();return;}
+if(b.id==="vmalloff"){VM.list.forEach(function(c){VM.off[c.k]=1;});vmRender();return;}
+if(b.id==="vmprev"){if(!VM.rec){VM.auto=false;vmStep(-1);}return;}
+if(b.id==="vmnext"){if(!VM.rec){VM.auto=false;vmStep(1);}return;}
+if(b.id==="vmplay"){if(VM.auto){vmEnd();}else{VM.auto=true;VM.cur=-1;if(!vmStep(1)){VM.auto=false;vmMsg("Oynatılacak klip yok: maç videosunu seç ve klipleri işaretle.");}vmUi();}return;}
+if(b.id==="vmrec"){if(VM.rec)vmEnd();else vmRecStart();return;}
+});
+root.addEventListener("change",function(e){var t=e.target,a,cfg=vmCfg();
+if(t.id==="vmt"){VM.t=t.value;VM.ms={};VM.no={};VM.cb={};VM.ev={};VM.off={};VM.cur=-1;vmRender();return;}
+if((a=t.getAttribute("data-vmm"))){var D=vmData();if(!rvOn(VM.ms))D.its.forEach(function(x){VM.ms[x.id]=1;});if(t.checked)VM.ms[a]=1;else delete VM.ms[a];if(D.its.every(function(x){return VM.ms[x.id];}))VM.ms={};VM.cur=-1;vmRender();return;}
+if((a=t.getAttribute("data-vmvo"))){var x=libItems().filter(function(q){return q.id===a;})[0];if(x){x.vo=+t.value||0;libT(true).updated=Date.now();save();}return;}
+if((a=t.getAttribute("data-vmk"))){if(t.checked)delete VM.off[a];else VM.off[a]=1;vmRender();return;}
+if(t.id==="vmb"){cfg.b=Math.max(0,+t.value||0);save();vmRender();return;}
+if(t.id==="vma"){cfg.a=Math.max(0.5,+t.value||4);save();vmRender();return;}
+if(t.id==="vmov"){VM.ov=t.value;vmRender();return;}
+if(t.id==="vmvf1"){var f=t.files&&t.files[0];t.value="";if(f&&VM.pick){setVid(VM.pick,f);vmRender();}return;}
+if(t.id==="vmvf"){var fl=Array.prototype.slice.call(t.files||[]);t.value="";var D2=vmData();if(!D2||!fl.length)return;
+function base(n){return String(n||"").replace(/^.*[\\\/]/,"").replace(/\.[^.]*$/,"").toLowerCase().trim();}
+var hit=0,miss=[];fl.forEach(function(f){var x=D2.its.filter(function(q){return q.vid&&base(q.vid)===base(f.name);})[0]||D2.its.filter(function(q){return base(q.name)===base(f.name);})[0];if(x){setVid(x.id,f);hit++;}else miss.push(f.name);});
+vmRender();vmMsg(hit+" video maçıyla eşleşti."+(miss.length?" Eşleşmeyen: "+miss.join(", ")+". Bunları maçın satırındaki \"Video seç\" ile elle ata.":""));return;}
+if(t.id==="vmimgf"){var f2=t.files&&t.files[0];t.value="";if(!f2)return;var fr=new FileReader();fr.onload=function(){VM.img=fr.result;VM.ov="img";vmRender();};fr.readAsDataURL(f2);return;}
+});
+root.addEventListener("input",function(e){if(e.target.id==="vmsz"){vmCfg().s=+e.target.value||22;$("vmo").style.width=vmCfg().s+"%";save();}});
+v.addEventListener("playing",function(){if(VM.rec&&VM.rec.mr.state==="paused")try{VM.rec.mr.resume();}catch(e){}});
+v.addEventListener("timeupdate",function(){if(VM.stop==null||v.currentTime<VM.stop)return;VM.stop=null;
+if(VM.auto){if(!vmStep(1))vmEnd();}else v.pause();});
+v.addEventListener("ended",function(){if(VM.auto){VM.stop=null;if(!vmStep(1))vmEnd();}});
 })();
 function paRender(){
 var el=$("pa-body");if(!el)return;
@@ -4794,8 +4957,9 @@ $("tmcnt").textContent=CL.players.length+" oyuncu";
 tmScRender();
 }
 function homeRender(){
-var hs=app.hs||"sheets",keys=["matches","teams","season","sheets","video","convert","scout","scoutm","scoutlib","pa"];
-if(["sheets","teams","scoutlib","pa","video","convert","scout"].indexOf(hs)<0)hs="sheets";
+var hs=app.hs||"sheets",keys=["matches","teams","season","sheets","video","convert","scout","scoutm","scoutlib","pa","vm"];
+if(["sheets","teams","scoutlib","pa","vm","video","convert","scout"].indexOf(hs)<0)hs="sheets";
+if(hs!=="vm"&&typeof vmLeave==="function")vmLeave();
 keys.forEach(function(k){$("hs-"+k).hidden=k!==hs;});
 var nb=$("hnav").querySelectorAll("[data-hs]");
 for(var i=0;i<nb.length;i++)nb[i].classList.toggle("on",nb[i].getAttribute("data-hs")===hs);
@@ -4804,7 +4968,7 @@ function list(f,empty,card){var r=L.filter(f).map(card||sheetCard).join("");retu
 $("hl-sheets").innerHTML=list(function(t){return t.type==="dir"||t.type==="rot"||t.type==="plan"||t.type==="rs"||t.type==="rcv";},"Henüz sheet yok. Yukarıdaki kartlardan yeni bir tane başlat.");
 var ML=L.filter(function(t){return t.type==="match";}).sort(function(a,b){var x=(a.info&&a.info.date)||"",y=(b.info&&b.info.date)||"";return x&&y&&x!==y?(x<y?1:-1):((b.updated||0)-(a.updated||0));});
 $("hl-matches").innerHTML=ML.length?ML.map(matchCard).join(""):'<div class="empty">Henüz maç yok. Yukarıdan iki takım seçip maçı başlat.</div>';
-nmRender();if(hs==="scoutlib"){lbRender();sdRender();ccRender();}if(hs==="pa")paRender();if(hs==="scout")scRender();if(hs==="scoutm"&&typeof SM_READY!=="undefined")smRender();
+nmRender();if(hs==="scoutlib"){lbRender();sdRender();ccRender();}if(hs==="pa")paRender();if(hs==="vm")vmRender();if(hs==="scout")scRender();if(hs==="scoutm"&&typeof SM_READY!=="undefined")smRender();
 var cs=clubsSorted();
 var ed=app.tm?clubById(app.tm):null;
 if(app.tm&&!ed)app.tm=null;
