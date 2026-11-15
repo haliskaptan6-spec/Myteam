@@ -278,6 +278,7 @@ main:has(#tab-home:not([hidden]) #hs-vm:not([hidden])){max-width:1560px}
 .vmg{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}.vml{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .vmrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;padding:0 8px;border-bottom:1px solid var(--line)}.vmrow.on{background:var(--accent-bg)}.vmrow button{border:0;background:none;text-align:left;padding:5px 0;min-height:30px;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vmrow.no button{color:var(--muted)}.vmrow span{font-size:11px;color:var(--muted);white-space:nowrap}
 .vmw{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}.vmw video{width:100%;height:100%;display:block;object-fit:contain}.vmw img{position:absolute;left:1.2%;top:2%;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+.vmw{container-type:inline-size}.vmc{position:absolute;left:0;right:0;bottom:0;height:9%;display:flex;align-items:center;justify-content:center;padding:0 2%;background:rgba(11,20,28,.82);color:#fff;font-weight:700;font-size:2.35cqw;white-space:nowrap;overflow:hidden;pointer-events:none;transition:bottom .15s}.vmw:hover .vmc{bottom:13%}
 .vmt{width:100%;border-collapse:collapse;font-size:13px;min-width:0}.vmt td{padding:4px 6px;border:0;border-bottom:1px solid var(--line);white-space:normal}.vmt input[type=number]{width:70px}.vmt button{white-space:nowrap}.vmt td:nth-child(n+3){width:1%;white-space:nowrap}
 @media (max-width:900px){.vmg{grid-template-columns:minmax(0,1fr)}}
 .pak{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.pak div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pak b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.pak span{font-size:12px;color:var(--muted)}
@@ -464,7 +465,7 @@ main{max-width:none!important}
 <div class="vmg">
 <div><div id="vm-sum" class="row" style="margin-bottom:6px"></div><div class="vml" id="vm-list"></div></div>
 <div>
-<div class="vmw" id="vmw"><video id="vmv" playsinline controls></video><img id="vmo" alt="" hidden></div>
+<div class="vmw" id="vmw"><video id="vmv" playsinline controls></video><img id="vmo" alt="" hidden><div id="vmc" class="vmc" hidden></div></div>
 <div class="row" style="margin-top:8px"><button id="vmprev">Önceki</button><button id="vmplay">Hepsini oynat</button><button id="vmnext">Sonraki</button><button id="vmrec" style="margin-left:auto">Videoyu kaydet</button></div>
 <p id="vm-msg" class="lbl" role="status" style="margin:6px 0 0;min-height:18px"></p>
 <div class="qbox" style="margin-top:8px" id="vm-ov"></div>
@@ -3518,7 +3519,9 @@ $("tab-rot").addEventListener("change",function(e){var t=e.target;if(R&&t.getAtt
 })();
 /* ---- VIDEO MONTAGE: scout aksiyonlarından klip listesi, sırayla oynatma, sol üstte görsel, dosyaya kayıt ---- */
 var VM={t:"",ms:{},no:{},sk:{A:1},cb:{},ev:{},off:{},vids:{},list:[],cur:-1,auto:false,stop:null,src:null,pick:null,ov:"none",img:"",heat:"",hsig:"",rec:null};
-function vmCfg(){var t=libT(true);if(!t.d.vm||typeof t.d.vm!=="object")t.d.vm={b:3,a:4,s:22};return t.d.vm;}
+function vmCfg(){var t=libT(true);if(!t.d.vm||typeof t.d.vm!=="object")t.d.vm={b:3,a:4,s:22};if(typeof t.d.vm.c!=="string")t.d.vm.c="";if(!t.d.vm.cc||typeof t.d.vm.cc!=="object")t.d.vm.cc={};return t.d.vm;}
+function vmCap(){var cfg=vmCfg(),c=VM.list[VM.cur];return String((c&&cfg.cc[c.k])||cfg.c||"").trim();}
+function vmCapShow(){var el=$("vmc"),t=vmCap();el.textContent=t;el.hidden=!t;var i=$("vmcc"),c=VM.list[VM.cur];if(i&&document.activeElement!==i){i.value=c?(vmCfg().cc[c.k]||""):"";i.disabled=!c;}}
 function vmMsg(t){$("vm-msg").textContent=t||"";}
 function vmDur(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(c<10?"0":"")+c;}
 function vmData(){
@@ -3565,7 +3568,7 @@ if(nv)lh+='<p class="lbl" style="margin:8px;color:var(--danger)">'+nv+' maçın 
 if(not)lh+='<p class="lbl" style="margin:8px">'+not+' aksiyonun scoutta video zamanı yok; atlanır.</p>';
 F.forEach(function(c,i){var a=c.a;lh+='<div class="vmrow'+(i===VM.cur?" on":"")+(vmPlayable(c)?"":" no")+'"><input type="checkbox" data-vmk="'+c.k+'"'+(VM.off[c.k]?"":" checked")+' aria-label="Klibi dahil et"><button data-vmi="'+i+'">'+esc((c.me===0?"*":"a")+(a.no.length<2?"0":"")+a.no+a.sk+a.ty+a.ev+(a.cb?" "+a.cb:"")+(a.sz||a.ez?" "+(a.sz||"·")+"→"+(a.ez||"·"):""))+'</button><span>M'+(c.mi+1)+' S'+esc(a.st)+' '+a.hs+'-'+a.as+' '+sdTime(a.t)+'</span></div>';});
 $("vm-list").innerHTML=F.length?lh:'<div class="empty">Bu seçimde aksiyon yok.</div>';
-$("vm-ov").innerHTML='<b>Sol üstteki görsel</b><div class="row" style="margin-top:6px"><select id="vmov" aria-label="Görsel türü"><option value="none"'+(VM.ov==="none"?" selected":"")+'>Görsel yok</option><option value="heat"'+(VM.ov==="heat"?" selected":"")+'>Isı haritası (seçili ataklardan)</option><option value="img"'+(VM.ov==="img"?" selected":"")+'>Kendi görselim</option></select><button id="vmimgb">Görsel yükle</button><label class="lbl">Boyut <input type="range" id="vmsz" min="10" max="40" value="'+cfg.s+'"></label></div><p class="lbl" id="vm-ovn" style="margin:6px 0 0"></p>';
+$("vm-ov").innerHTML='<b>Sol üstteki görsel</b><div class="row" style="margin-top:6px"><select id="vmov" aria-label="Görsel türü"><option value="none"'+(VM.ov==="none"?" selected":"")+'>Görsel yok</option><option value="heat"'+(VM.ov==="heat"?" selected":"")+'>Isı haritası (seçili ataklardan)</option><option value="img"'+(VM.ov==="img"?" selected":"")+'>Kendi görselim</option></select><button id="vmimgb">Görsel yükle</button><label class="lbl">Boyut <input type="range" id="vmsz" min="10" max="40" value="'+cfg.s+'"></label></div><p class="lbl" id="vm-ovn" style="margin:6px 0 0"></p><b style="display:block;margin-top:12px">Alttaki yorum şeridi</b><div class="row" style="margin-top:6px"><label class="lbl" for="vmcm">Tüm videoda</label><input type="text" id="vmcm" maxlength="110" style="flex:1;min-width:200px" value="'+esc(cfg.c)+'" placeholder="Örnek: 7 UYSALCAN · sideout atakları"></div><div class="row" style="margin-top:6px"><label class="lbl" for="vmcc">Sadece bu klipte</label><input type="text" id="vmcc" maxlength="110" style="flex:1;min-width:200px" placeholder="Bir klibe tıkla, o klibe özel yorum yaz"></div><p class="lbl" style="margin:6px 0 0">Klibe özel yorum varsa o klipte genel yorumun yerine görünür. Boş bırakırsan şerit çıkmaz.</p>';
 vmOverlay(D,sel);vmUi();}
 function vmOverlay(D,sel){
 var o=$("vmo"),cfg=vmCfg(),note=$("vm-ovn");
@@ -3584,7 +3587,7 @@ function vmUi(){
 $("vmplay").textContent=VM.auto&&!VM.rec?"Durdur":"Hepsini oynat";$("vmrec").textContent=VM.rec?"Kaydı bitir ve indir":"Videoyu kaydet";
 $("vmplay").disabled=!!VM.rec;
 var rs=$("vm-list").querySelectorAll(".vmrow");for(var i=0;i<rs.length;i++)rs[i].classList.toggle("on",i===VM.cur);
-if(rs[VM.cur]&&rs[VM.cur].scrollIntoView)rs[VM.cur].scrollIntoView({block:"nearest"});}
+if(rs[VM.cur]&&rs[VM.cur].scrollIntoView)rs[VM.cur].scrollIntoView({block:"nearest"});vmCapShow();}
 function vmPlay(i){
 var c=VM.list[i],v=$("vmv");if(!c)return;VM.cur=i;vmUi();
 if(!vmPlayable(c)){vmMsg(!VM.vids[c.x.id]?"Bu maç için video seçilmedi: "+libLab(c.x):"Bu aksiyonun scoutta video zamanı yok.");return;}
@@ -3611,6 +3614,7 @@ else vmMsg("Kayıt iptal edildi.");};
 function draw(){if(VM.rec!==R2)return;g.fillStyle="#000";g.fillRect(0,0,1280,720);
 if(v.videoWidth){var s=Math.min(1280/v.videoWidth,720/v.videoHeight),w=v.videoWidth*s,hh=v.videoHeight*s;try{g.drawImage(v,(1280-w)/2,(720-hh)/2,w,hh);}catch(e){}}
 var o=$("vmo");if(!o.hidden&&o.naturalWidth){var ow=1280*(+vmCfg().s||22)/100;g.drawImage(o,1280*0.012,720*0.02,ow,ow*o.naturalHeight/o.naturalWidth);}
+var cap=vmCap();if(cap){g.fillStyle="rgba(11,20,28,0.82)";g.fillRect(0,655,1280,65);g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";var fs=30;g.font="700 "+fs+"px system-ui,Segoe UI,Arial,sans-serif";while(fs>16&&g.measureText(cap).width>1230){fs-=2;g.font="700 "+fs+"px system-ui,Segoe UI,Arial,sans-serif";}g.fillText(cap,640,688,1230);}
 R2.raf=requestAnimationFrame(draw);}
 VM.rec=R2;VM.auto=true;VM.cur=-1;mr.start(1000);try{mr.pause();}catch(e){}draw();vmUi();
 vmMsg("Kayıt sürüyor: klipler gerçek hızında oynar. Bu pencereyi açık ve önde tut.");
@@ -3651,7 +3655,10 @@ var hit=0,miss=[];fl.forEach(function(f){var x=D2.its.filter(function(q){return 
 vmRender();vmMsg(hit+" video maçıyla eşleşti."+(miss.length?" Eşleşmeyen: "+miss.join(", ")+". Bunları maçın satırındaki \"Video seç\" ile elle ata.":""));return;}
 if(t.id==="vmimgf"){var f2=t.files&&t.files[0];t.value="";if(!f2)return;var fr=new FileReader();fr.onload=function(){VM.img=fr.result;VM.ov="img";vmRender();};fr.readAsDataURL(f2);return;}
 });
-root.addEventListener("input",function(e){if(e.target.id==="vmsz"){vmCfg().s=+e.target.value||22;$("vmo").style.width=vmCfg().s+"%";save();}});
+root.addEventListener("input",function(e){var t=e.target,cfg=vmCfg();
+if(t.id==="vmcm"){cfg.c=t.value;save();vmCapShow();return;}
+if(t.id==="vmcc"){var c=VM.list[VM.cur];if(c){if(t.value.trim())cfg.cc[c.k]=t.value;else delete cfg.cc[c.k];save();vmCapShow();}return;}
+if(e.target.id==="vmsz"){vmCfg().s=+e.target.value||22;$("vmo").style.width=vmCfg().s+"%";save();}});
 v.addEventListener("playing",function(){if(VM.rec&&VM.rec.mr.state==="paused")try{VM.rec.mr.resume();}catch(e){}});
 v.addEventListener("timeupdate",function(){if(VM.stop==null||v.currentTime<VM.stop)return;VM.stop=null;
 if(VM.auto){if(!vmStep(1))vmEnd();}else v.pause();});
