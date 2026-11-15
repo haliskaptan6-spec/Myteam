@@ -3666,7 +3666,7 @@ if(VM.auto){if(!vmStep(1))vmEnd();}else v.pause();});
 v.addEventListener("ended",function(){if(VM.auto){VM.stop=null;if(!vmStep(1))vmEnd();}});
 })();
 /* ---- TEAM ANALYSIS: atak dağılımı (oyun kurgusu) bölge bölge, sideout ve devam eden oyun ayrı ---- */
-var TA={t:"",ms:{},who:"me",rec:{}};
+var TA={tab:"zone",t:"",ms:{},who:"me",rec:{}},TATABS=[["zone","Zone chart"]]; /* TEAM ANALYSIS içindeki alt bölümler */
 function taData(){
 var I=paIndex();
 if(!I.teams[TA.t]){var T0=paTeams().slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0];TA.t=T0?T0.k:"";TA.ms={};}
@@ -3718,7 +3718,7 @@ if(D===false){el.innerHTML='<div class="empty">Scout dosyaları okunuyor...</div
 if(!D){el.innerHTML="";return;}
 TAL=D.lab;
 var T=D.T,opp=TA.who!=="me";
-var h='<div class="row"><label class="lbl" for="tat">Takım</label><select id="tat">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===TA.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select></div>';
+var h='<div class="row">'+TATABS.map(function(q){return '<button class="rb2'+(TA.tab===q[0]?" on":"")+'" data-tatab="'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:8px"><label class="lbl" for="tat">Takım</label><select id="tat">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===TA.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select></div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar</span><button class="rb2'+(!rvOn(TA.ms)?" on":"")+'" data-tams="ALL">Tümü</button>'+D.all.map(function(x){var ti=T.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(TA.ms[x.id]?" on":"")+'" data-tams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Kimin oyunu</span>'+[["me",T.name],["opp","Rakipler (toplam)"],["each","Rakipler (ayrı ayrı)"]].map(function(q){return '<button class="rb2'+(TA.who===q[0]?" on":"")+'" data-tawho="'+q[0]+'">'+esc(q[1])+'</button>';}).join("")+'</div>';
 var rc={};D.L.forEach(function(a){if(a.so)rc[a.rec]=(rc[a.rec]||0)+1;});
@@ -3741,6 +3741,7 @@ el.innerHTML=h;}
 (function(){
 var root=$("hs-ta");
 root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
+if((a=b.getAttribute("data-tatab"))){TA.tab=a;taRender();return;}
 if((a=b.getAttribute("data-tams"))){if(a==="ALL")TA.ms={};else if(TA.ms[a])delete TA.ms[a];else TA.ms[a]=1;taRender();return;}
 if((a=b.getAttribute("data-tawho"))){TA.who=a;taRender();return;}
 if((a=b.getAttribute("data-tarec"))){if(a==="ALL")TA.rec={};else if(TA.rec[a])delete TA.rec[a];else TA.rec[a]=1;taRender();return;}
