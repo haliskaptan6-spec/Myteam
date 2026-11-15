@@ -3666,14 +3666,14 @@ if(VM.auto){if(!vmStep(1))vmEnd();}else v.pause();});
 v.addEventListener("ended",function(){if(VM.auto){VM.stop=null;if(!vmStep(1))vmEnd();}});
 })();
 /* ---- TEAM ANALYSIS: atak dağılımı (oyun kurgusu) bölge bölge, sideout ve devam eden oyun ayrı ---- */
-var TA={tab:"zone",t:"",ms:{},who:"me",rec:{}},TATABS=[["zone","Zone chart"]],TAX={PR:1}; /* TEAM ANALYSIS içindeki alt bölümler */
+var TA={tab:"zone",t:"",ms:{},who:"me",rec:{}},TATABS=[["zone","Zone chart"]],TAX={PR:1,VA:1}; /* TAX: pasör plasesi kodları, zone chart'a girmez, ayrı gösterilir */ /* TEAM ANALYSIS içindeki alt bölümler */
 function taData(){
 var I=paIndex();
 if(!I.teams[TA.t]){var T0=paTeams().slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0];TA.t=T0?T0.k:"";TA.ms={};}
 var T=I.teams[TA.t];if(!T)return null;
 var all=I.items.filter(function(x){return T.ids[x.id]!==undefined;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;}),its=all.filter(function(x){return !rvOn(TA.ms)||TA.ms[x.id];});
 if(!hmLoad(its,taRender))return false;
-var L=[],opp=TA.who!=="me",cz={},best={},lab={},skip=0;
+var L=[],opp=TA.who!=="me",cz={},best={},lab={},P=[];
 its.forEach(function(x){var me=T.ids[x.id],ax=(HMX[x.id]||{}).ax,recTm=null,recEv=null,done=false;
 sdActs(x).forEach(function(a,i){
 if(a.sk==="S"){recTm=null;recEv=null;done=false;return;}
@@ -3681,7 +3681,7 @@ if(a.sk==="R"){recTm=a.tm;recEv=a.ev;return;}
 if(a.sk!=="A")return;
 var so=!done&&recTm===a.tm&&recEv!==null;done=true; /* sideout: servisi karşılayan takımın rallideki ilk atağı */
 if((a.tm===me)===opp)return;
-if(TAX[a.cb]){skip++;return;} /* zone chart'a alınmayan kodlar */
+if(TAX[a.cb]){var e0=ax?ax[i]:null;P.push({on:x.teams[a.tm]||"?",cb:a.cb,ev:a.ev,so:so,rec:so?recEv:"",rot:e0?(e0[3]||0):0});return;}
 var raw=a.cb||"?",ck=CBA[raw]||raw,e=ax?ax[i]:null,sz=/[1-9]/.test(a.sz||"")?a.sz:"";
 if(sz&&ck!=="?"){var q=cz[ck]||(cz[ck]={});q[sz]=(q[sz]||0)+1;}
 (lab[ck]=lab[ck]||{})[raw]=1;
@@ -3689,7 +3689,7 @@ L.push({on:x.teams[a.tm]||"?",cb:ck,sz:sz,ev:a.ev,so:so,rec:so?recEv:"",rot:e?(e
 /* her atak kodu, scoutta en sık başladığı bölgeye yazılır */
 Object.keys(cz).forEach(function(c){best[c]=Object.keys(cz[c]).sort(function(p,q){return cz[c][q]-cz[c][p];})[0];});
 L.forEach(function(a){a.z=best[a.cb]||a.sz||"";});
-return {T:T,all:all,its:its,L:L,best:best,lab:lab,skip:skip,old:its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length};}
+return {T:T,all:all,its:its,L:L,best:best,lab:lab,P:P,old:its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length};}
 function taCourt(L,big){
 var Z={4:[0,0],3:[1,0],2:[2,0],7:[0,1],8:[1,1],9:[2,1],5:[0,2],6:[1,2],1:[2,2]},by={},n=0,mx=0;
 L.forEach(function(a){if(!Z[a.z])return;var o=by[a.z]||(by[a.z]={n:0,k:0,e:0,c:{}});o.n++;n++;if(a.ev==="#")o.k++;if(a.ev==="="||a.ev==="/")o.e++;o.c[a.cb]=(o.c[a.cb]||0)+1;});
@@ -3734,10 +3734,18 @@ h+='<h2 class="hsub" style="margin-top:12px">'+(opp?'Rakiplerin '+esc(T.name)+' 
 var hasRot=D.L.some(function(a){return a.rot;});
 h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyonuna göre</h2>'+(hasRot?'<div class="tag sm">'+ROTS.map(function(r){var Lr=D.L.filter(function(a){return a.rot===r;});return '<div class="pac"><h3>P'+r+'</h3>'+taPair(Lr,false,"")+'</div>';}).join("")+'</div>':'<div class="empty">Pasör pozisyonu okunamadı: scout dosyaları bu cihazda saklı değil. SCOUTLAR bölümünden yeniden yükle.</div>');
 }
+var PS=D.P.filter(function(a){return !a.so||!rvOn(TA.rec)||TA.rec[a.rec];}),ZL=D.L.filter(function(a){return !a.so||!rvOn(TA.rec)||TA.rec[a.rec];});
+function prow(nm,A,tot){var n=A.length,k=0,e=0,c={},r={};A.forEach(function(a){if(a.ev==="#")k++;if(a.ev==="="||a.ev==="/")e++;c[a.cb]=(c[a.cb]||0)+1;if(a.rot)r[a.rot]=(r[a.rot]||0)+1;});
+return '<tr><th>'+esc(nm)+'</th><td>'+n+'</td><td>'+(tot?rvF(rvPct(n,tot)):"-")+'</td><td>'+(n?rvF(rvPct(k,n)):"-")+'</td><td>'+(n?rvF(rvPct(k-e,n)):"-")+'</td><td>'+(Object.keys(c).sort().map(function(q){return q+" "+c[q];}).join(" · ")||"-")+'</td><td>'+(ROTS.filter(function(q){return r[q];}).map(function(q){return "P"+q+" "+r[q];}).join(" · ")||"-")+'</td></tr>';}
+var pr="";
+if(TA.who==="each"){var pg={},po=[];D.L.concat(D.P).forEach(function(a){if(!pg[a.on]){pg[a.on]={p:[],t:0};po.push(a.on);}});PS.forEach(function(a){pg[a.on].p.push(a);});ZL.concat(PS).forEach(function(a){pg[a.on].t++;});pr=po.map(function(nm){return prow(nm,pg[nm].p,pg[nm].t);}).join("");}
+else{var so1=PS.filter(function(a){return a.so;}),tr1=PS.filter(function(a){return !a.so;}),zs=ZL.filter(function(a){return a.so;}).length,zt=ZL.length-zs;
+pr=prow("Sideout"+rl,so1,zs+so1.length)+prow("Devam eden oyun",tr1,zt+tr1.length)+prow("Toplam",PS,ZL.length+PS.length);}
+h+='<h2 class="hsub" style="margin-top:14px">Pasör plasesi (PR, VA)</h2><div class="tw"><table class="rvt"><thead><tr><th>'+(TA.who==="each"?"Rakip":"Oyun")+'</th><th>Plase</th><th>Tüm ataklardaki payı %</th><th>Sayı %</th><th>Verim %</th><th>Kod</th><th>Pasör pozisyonu</th></tr></thead><tbody>'+pr+'</tbody></table></div>';
 var ct={};D.L.forEach(function(a){var o=ct[a.cb]||(ct[a.cb]={n:0,so:0,k:0,e:0});o.n++;if(a.so)o.so++;if(a.ev==="#")o.k++;if(a.ev==="="||a.ev==="/")o.e++;});
 h+='<h2 class="hsub" style="margin-top:14px">Atak kodları ve yazıldıkları bölge</h2><div class="tw"><table class="rvt"><thead><tr><th>Kod</th><th>Bölge</th><th>Atak</th><th>Sideout</th><th>Devam eden</th><th>Sayı %</th><th>Verim %</th></tr></thead><tbody>'+Object.keys(ct).sort(function(a,b){return ct[b].n-ct[a].n;}).map(function(c){var o=ct[c];return '<tr><th>'+esc(hmL2(c))+'</th><td>'+(D.best[c]||'<span class="lbl">yok</span>')+'</td><td>'+o.n+'</td><td>'+o.so+'</td><td>'+(o.n-o.so)+'</td><td>'+rvF(rvPct(o.k,o.n))+'</td><td>'+rvF(rvPct(o.k-o.e,o.n))+'</td></tr>';}).join("")+'</tbody></table></div>';
 var noz=D.L.filter(function(a){return !a.z;}).length;
-h+='<p class="lbl" style="margin-top:10px;font-size:12px">Yüzde: o bölgeden yapılan atakların, o sahadaki tüm ataklara oranı. Sideout: servisi karşılayan takımın rallideki ilk atağı; devam eden oyun: diğer bütün ataklar. Her atak kodu, scoutta en sık başladığı bölgeye yazılır. Karşılama değeri yalnızca sideout sahasını süzer.'+(D.skip?' PR kodlu '+D.skip+' atak bu sayfaya alınmadı.':'')+(noz?' '+noz+' atağın başlangıç bölgesi scoutta yok, sahada gösterilmedi.':'')+(D.old?' '+D.old+' maçın scout dosyası bu cihazda saklı değil; o maçlar pasör pozisyonu detayına girmez.':'')+'</p>';
+h+='<p class="lbl" style="margin-top:10px;font-size:12px">Yüzde: o bölgeden yapılan atakların, o sahadaki tüm ataklara oranı. Sideout: servisi karşılayan takımın rallideki ilk atağı; devam eden oyun: diğer bütün ataklar. Her atak kodu, scoutta en sık başladığı bölgeye yazılır. Karşılama değeri yalnızca sideout sahasını süzer.'+' PR ve VA kodlu ataklar (pasör plasesi) sahalara ve yüzdelere girmez, ayrı tabloda gösterilir.'+(noz?' '+noz+' atağın başlangıç bölgesi scoutta yok, sahada gösterilmedi.':'')+(D.old?' '+D.old+' maçın scout dosyası bu cihazda saklı değil; o maçlar pasör pozisyonu detayına girmez.':'')+'</p>';
 el.innerHTML=h;}
 (function(){
 var root=$("hs-ta");
