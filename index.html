@@ -274,6 +274,7 @@ svg.rsvg2{width:100%;height:auto;max-height:280px;display:block;background:none;
 .rvk4>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.rvk4 b{display:block;font-size:22px}.rvk4 span{font-size:11px;color:var(--muted)}
 table.rvt{min-width:0;font-size:13px}.rvt th,.rvt td{padding:4px 7px;text-align:center}.rvt th:first-child{text-align:left}.rvt tr.tot td,.rvt tr.tot th{background:var(--court)}.rvt tr.sel td{background:var(--accent-bg)}.rvt tr.wz th,.rvt tr.wz td{background:#f6d4d4;color:#7a0f14;font-weight:600}
 .sdl table.rvt th,.sdl table.rvt td{padding:4px 5px}.sdn{padding:2px 5px!important}.sdg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:10px}.sdr{order:-1;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:900px){.sdr{grid-template-columns:1fr}}#sdvid{max-height:72vh}.sdn{border:0;background:none;padding:2px 8px;cursor:pointer;color:inherit;font:inherit;text-decoration:underline;border-radius:6px;min-height:0}.sdn.on{background:var(--accent);color:#fff;text-decoration:none}#sdp .sdrow{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;width:100%;text-align:left;padding:6px 10px;margin:2px 0;font-size:13px}#sdp .sdrow.on{border-color:var(--accent);background:var(--accent-bg)}#sdp{max-height:440px;overflow:auto;margin-top:0}@media(max-width:900px){#sdp{max-height:46vh}}
+.tag{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:14px;margin-top:10px}.tag.sm{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.tap{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tap h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .vmg{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}.vml{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .vmrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;padding:0 8px;border-bottom:1px solid var(--line)}.vmrow.on{background:var(--accent-bg)}.vmrow button{border:0;background:none;text-align:left;padding:5px 0;min-height:30px;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vmrow.no button{color:var(--muted)}.vmrow span{font-size:11px;color:var(--muted);white-space:nowrap}
 .vmw{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}.vmw video{width:100%;height:100%;display:block;object-fit:contain}.vmw img{position:absolute;left:1.2%;top:2%;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
@@ -395,7 +396,7 @@ main{max-width:none!important}
 <div id="tab-home" role="tabpanel" aria-label="Ana sayfa">
 <div class="hm">
 <nav class="hnav" id="hnav" aria-label="Ana menü">
-<button data-hs="sheets">SHEETLER</button><button data-hs="teams">TAKIMLAR</button><button data-hs="scoutlib">SCOUTLAR</button><button data-hs="pa">PLAYER ANALYSIS</button><button data-hs="vm">VIDEO MONTAGE</button><button data-hs="video">VIDEO CAPTURE</button><button data-hs="convert">CONVERT</button><button data-hs="scout">SCOUTING</button>
+<button data-hs="sheets">SHEETLER</button><button data-hs="teams">TAKIMLAR</button><button data-hs="scoutlib">SCOUTLAR</button><button data-hs="pa">PLAYER ANALYSIS</button><button data-hs="ta">TEAM ANALYSIS</button><button data-hs="vm">VIDEO MONTAGE</button><button data-hs="video">VIDEO CAPTURE</button><button data-hs="convert">CONVERT</button><button data-hs="scout">SCOUTING</button>
 </nav>
 <div class="hmain">
 <section id="hs-matches" hidden><h1 class="sh">MAÇLAR</h1>
@@ -458,6 +459,7 @@ main{max-width:none!important}
 <div id="sdp"></div></div></div>
 </div></section>
 <section id="hs-pa" hidden><h1 class="sh">PLAYER ANALYSIS</h1><div id="pa-body"></div></section>
+<section id="hs-ta" hidden><h1 class="sh">TEAM ANALYSIS</h1><div id="ta-body"></div></section>
 <section id="hs-vm" hidden><h1 class="sh">VIDEO MONTAGE</h1>
 <p class="lbl" style="margin:0 0 8px">Yüklü scoutlardan oyuncu videosu: takımı, oyuncuyu, skill ve kodu seç; her maçın videosunu göster; klipler sırayla oynar. Sol üste ısı haritası ya da kendi görselini koyabilir, sonucu video dosyası olarak kaydedebilirsin.</p>
 <div id="vm-top"></div>
@@ -3663,6 +3665,88 @@ v.addEventListener("timeupdate",function(){if(VM.stop==null||v.currentTime<VM.st
 if(VM.auto){if(!vmStep(1))vmEnd();}else v.pause();});
 v.addEventListener("ended",function(){if(VM.auto){VM.stop=null;if(!vmStep(1))vmEnd();}});
 })();
+/* ---- TEAM ANALYSIS: atak dağılımı (oyun kurgusu) bölge bölge, sideout ve devam eden oyun ayrı ---- */
+var TA={t:"",ms:{},who:"me",rec:{}};
+function taData(){
+var I=paIndex();
+if(!I.teams[TA.t]){var T0=paTeams().slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0];TA.t=T0?T0.k:"";TA.ms={};}
+var T=I.teams[TA.t];if(!T)return null;
+var all=I.items.filter(function(x){return T.ids[x.id]!==undefined;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;}),its=all.filter(function(x){return !rvOn(TA.ms)||TA.ms[x.id];});
+if(!hmLoad(its,taRender))return false;
+var L=[],opp=TA.who!=="me",cz={},best={},lab={};
+its.forEach(function(x){var me=T.ids[x.id],ax=(HMX[x.id]||{}).ax,recTm=null,recEv=null,done=false;
+sdActs(x).forEach(function(a,i){
+if(a.sk==="S"){recTm=null;recEv=null;done=false;return;}
+if(a.sk==="R"){recTm=a.tm;recEv=a.ev;return;}
+if(a.sk!=="A")return;
+var so=!done&&recTm===a.tm&&recEv!==null;done=true; /* sideout: servisi karşılayan takımın rallideki ilk atağı */
+if((a.tm===me)===opp)return;
+var raw=a.cb||"?",ck=CBA[raw]||raw,e=ax?ax[i]:null,sz=/[1-9]/.test(a.sz||"")?a.sz:"";
+if(sz&&ck!=="?"){var q=cz[ck]||(cz[ck]={});q[sz]=(q[sz]||0)+1;}
+(lab[ck]=lab[ck]||{})[raw]=1;
+L.push({on:x.teams[a.tm]||"?",cb:ck,sz:sz,ev:a.ev,so:so,rec:so?recEv:"",rot:e?(e[3]||0):0});});});
+/* her atak kodu, scoutta en sık başladığı bölgeye yazılır */
+Object.keys(cz).forEach(function(c){best[c]=Object.keys(cz[c]).sort(function(p,q){return cz[c][q]-cz[c][p];})[0];});
+L.forEach(function(a){a.z=best[a.cb]||a.sz||"";});
+return {T:T,all:all,its:its,L:L,best:best,lab:lab,old:its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length};}
+function taCourt(L,big){
+var Z={4:[0,0],3:[1,0],2:[2,0],7:[0,1],8:[1,1],9:[2,1],5:[0,2],6:[1,2],1:[2,2]},by={},n=0,mx=0;
+L.forEach(function(a){if(!Z[a.z])return;var o=by[a.z]||(by[a.z]={n:0,k:0,e:0,c:{}});o.n++;n++;if(a.ev==="#")o.k++;if(a.ev==="="||a.ev==="/")o.e++;o.c[a.cb]=(o.c[a.cb]||0)+1;});
+Object.keys(by).forEach(function(z){if(by[z].n>mx)mx=by[z].n;});
+var h='<svg viewBox="-6 -22 372 388" role="img" aria-label="Bölgelere göre atak dağılımı"><rect x="0" y="0" width="360" height="360" fill="var(--court)" stroke="var(--line)" stroke-width="2"/>';
+Object.keys(Z).forEach(function(z){var c=Z[z],x=c[0]*120,y=c[1]*120,o=by[z];
+if(!o){h+='<text x="'+(x+60)+'" y="'+(y+66)+'" text-anchor="middle" font-size="18" style="fill:var(--muted);opacity:.45">'+z+'</text>';return;}
+var sh=o.n/n*100;
+h+='<rect x="'+(x+2)+'" y="'+(y+2)+'" width="116" height="116" rx="6" fill="'+PACA+'" fill-opacity="'+(0.18+0.62*o.n/mx).toFixed(2)+'"><title>Bölge '+z+': '+o.n+' atak, sayı %'+rvF(rvPct(o.k,o.n))+', verim %'+rvF(rvPct(o.k-o.e,o.n))+'</title></rect>';
+h+='<text x="'+(x+8)+'" y="'+(y+18)+'" font-size="12" style="fill:#fff;opacity:.8">'+z+'</text><text x="'+(x+60)+'" y="'+(y+(big?44:64))+'" text-anchor="middle" font-size="30" font-weight="700" style="fill:#fff">%'+Math.round(sh)+'</text>';
+h+='<text x="'+(x+60)+'" y="'+(y+(big?61:86))+'" text-anchor="middle" font-size="13" style="fill:#fff">'+o.n+' atak</text>';
+if(big){h+='<text x="'+(x+60)+'" y="'+(y+77)+'" text-anchor="middle" font-size="11.5" style="fill:#fff">sayı %'+Math.round(rvPct(o.k,o.n))+'</text><text x="'+(x+60)+'" y="'+(y+91)+'" text-anchor="middle" font-size="11.5" style="fill:#fff">verim %'+Math.round(rvPct(o.k-o.e,o.n))+'</text>';
+var cs=Object.keys(o.c).sort(function(p,q){return o.c[q]-o.c[p];}).slice(0,3).map(function(k){return hmL2(k)+" "+o.c[k];}).join(" · ");
+h+='<text x="'+(x+60)+'" y="'+(y+108)+'" text-anchor="middle" font-size="10.5" textLength="'+(cs.length>19?108:0)+'" lengthAdjust="spacingAndGlyphs" style="fill:#fff;opacity:.9">'+esc(cs)+'</text>';}});
+h+='<line x1="-6" y1="0" x2="366" y2="0" stroke="var(--text)" stroke-width="5"/><text x="180" y="-8" text-anchor="middle" font-size="11" style="fill:var(--muted)">FİLE</text>';
+return h+'</svg>';}
+var TAL={};function hmL2(k){return TAL[k]?Object.keys(TAL[k]).sort().join("/"):k;}
+function taStat(L){var n=L.length,k=0,e=0;L.forEach(function(a){if(a.ev==="#")k++;if(a.ev==="="||a.ev==="/")e++;});return n?n+' atak · sayı %'+rvF(rvPct(k,n))+' · verim %'+rvF(rvPct(k-e,n)):'atak yok';}
+function taPair(L,big,rec){
+var so=L.filter(function(a){return a.so&&(!rvOn(TA.rec)||TA.rec[a.rec]);}),tr=L.filter(function(a){return !a.so;});
+return '<div class="tap"><div><h4>Sideout'+(rec?rec:"")+'</h4>'+(so.length?taCourt(so,big):'<div class="empty">Atak yok</div>')+'<p class="lbl" style="margin:4px 0 0;font-size:12px">'+taStat(so)+'</p></div><div><h4>Devam eden oyun</h4>'+(tr.length?taCourt(tr,big):'<div class="empty">Atak yok</div>')+'<p class="lbl" style="margin:4px 0 0;font-size:12px">'+taStat(tr)+'</p></div></div>';}
+function taRender(){
+var el=$("ta-body");if(!el)return;
+if(!paTeams().length){el.innerHTML='<div class="empty">Analiz için önce SCOUTLAR bölümünden (ya da Rotation Detail sayfasından) scout yükle.</div>';return;}
+var D=taData();
+if(D===false){el.innerHTML='<div class="empty">Scout dosyaları okunuyor...</div>';return;}
+if(!D){el.innerHTML="";return;}
+TAL=D.lab;
+var T=D.T,opp=TA.who!=="me";
+var h='<div class="row"><label class="lbl" for="tat">Takım</label><select id="tat">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===TA.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select></div>';
+h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar</span><button class="rb2'+(!rvOn(TA.ms)?" on":"")+'" data-tams="ALL">Tümü</button>'+D.all.map(function(x){var ti=T.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(TA.ms[x.id]?" on":"")+'" data-tams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
+h+='<div class="row" style="margin-top:8px"><span class="lbl">Kimin oyunu</span>'+[["me",T.name],["opp","Rakipler (toplam)"],["each","Rakipler (ayrı ayrı)"]].map(function(q){return '<button class="rb2'+(TA.who===q[0]?" on":"")+'" data-tawho="'+q[0]+'">'+esc(q[1])+'</button>';}).join("")+'</div>';
+var rc={};D.L.forEach(function(a){if(a.so)rc[a.rec]=(rc[a.rec]||0)+1;});
+h+='<div class="row" style="margin-top:8px"><span class="lbl">Karşılama değeri (sideout)</span><button class="rb2'+(!rvOn(TA.rec)?" on":"")+'" data-tarec="ALL">Tümü</button>'+RVE.filter(function(e){return rc[e];}).map(function(e){return '<button class="rb2'+(TA.rec[e]?" on":"")+'" data-tarec="'+e+'">'+e+' <small>'+rc[e]+'</small></button>';}).join("")+'</div>';
+var rl=rvOn(TA.rec)?" · karşılama "+Object.keys(TA.rec).join(" "):"";
+if(!D.L.length){el.innerHTML=h+'<div class="empty" style="margin-top:10px">Bu seçimde atak yok.</div>';return;}
+if(TA.who==="each"){
+var g={},ord=[];D.L.forEach(function(a){if(!g[a.on]){g[a.on]=[];ord.push(a.on);}g[a.on].push(a);});
+h+='<h2 class="hsub" style="margin-top:12px">Rakiplerin '+esc(T.name)+' takımına karşı atak dağılımı</h2><div class="tag">'+ord.map(function(nm){return '<div class="pac"><h3>'+esc(nm)+'</h3>'+taPair(g[nm],true,rl)+'</div>';}).join("")+'</div>';
+}else{
+h+='<h2 class="hsub" style="margin-top:12px">'+(opp?'Rakiplerin '+esc(T.name)+' takımına karşı atak dağılımı (toplam)':esc(T.name)+' atak dağılımı')+'</h2><div class="pac" style="max-width:900px">'+taPair(D.L,true,rl)+'</div>';
+var hasRot=D.L.some(function(a){return a.rot;});
+h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyonuna göre</h2>'+(hasRot?'<div class="tag sm">'+ROTS.map(function(r){var Lr=D.L.filter(function(a){return a.rot===r;});return '<div class="pac"><h3>P'+r+'</h3>'+taPair(Lr,false,"")+'</div>';}).join("")+'</div>':'<div class="empty">Pasör pozisyonu okunamadı: scout dosyaları bu cihazda saklı değil. SCOUTLAR bölümünden yeniden yükle.</div>');
+}
+var ct={};D.L.forEach(function(a){var o=ct[a.cb]||(ct[a.cb]={n:0,so:0,k:0,e:0});o.n++;if(a.so)o.so++;if(a.ev==="#")o.k++;if(a.ev==="="||a.ev==="/")o.e++;});
+h+='<h2 class="hsub" style="margin-top:14px">Atak kodları ve yazıldıkları bölge</h2><div class="tw"><table class="rvt"><thead><tr><th>Kod</th><th>Bölge</th><th>Atak</th><th>Sideout</th><th>Devam eden</th><th>Sayı %</th><th>Verim %</th></tr></thead><tbody>'+Object.keys(ct).sort(function(a,b){return ct[b].n-ct[a].n;}).map(function(c){var o=ct[c];return '<tr><th>'+esc(hmL2(c))+'</th><td>'+(D.best[c]||'<span class="lbl">yok</span>')+'</td><td>'+o.n+'</td><td>'+o.so+'</td><td>'+(o.n-o.so)+'</td><td>'+rvF(rvPct(o.k,o.n))+'</td><td>'+rvF(rvPct(o.k-o.e,o.n))+'</td></tr>';}).join("")+'</tbody></table></div>';
+var noz=D.L.filter(function(a){return !a.z;}).length;
+h+='<p class="lbl" style="margin-top:10px;font-size:12px">Yüzde: o bölgeden yapılan atakların, o sahadaki tüm ataklara oranı. Sideout: servisi karşılayan takımın rallideki ilk atağı; devam eden oyun: diğer bütün ataklar. Her atak kodu, scoutta en sık başladığı bölgeye yazılır. Karşılama değeri yalnızca sideout sahasını süzer.'+(noz?' '+noz+' atağın başlangıç bölgesi scoutta yok, sahada gösterilmedi.':'')+(D.old?' '+D.old+' maçın scout dosyası bu cihazda saklı değil; o maçlar pasör pozisyonu detayına girmez.':'')+'</p>';
+el.innerHTML=h;}
+(function(){
+var root=$("hs-ta");
+root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
+if((a=b.getAttribute("data-tams"))){if(a==="ALL")TA.ms={};else if(TA.ms[a])delete TA.ms[a];else TA.ms[a]=1;taRender();return;}
+if((a=b.getAttribute("data-tawho"))){TA.who=a;taRender();return;}
+if((a=b.getAttribute("data-tarec"))){if(a==="ALL")TA.rec={};else if(TA.rec[a])delete TA.rec[a];else TA.rec[a]=1;taRender();return;}
+});
+root.addEventListener("change",function(e){if(e.target.id==="tat"){TA.t=e.target.value;TA.ms={};TA.rec={};taRender();}});
+})();
 function paRender(){
 var el=$("pa-body");if(!el)return;
 $("hs-pa").querySelector("h1").textContent=PA.solo&&PA.mode==="h"?"HEAT MAPS":"PLAYER ANALYSIS";
@@ -4963,8 +5047,8 @@ $("tmcnt").textContent=CL.players.length+" oyuncu";
 tmScRender();
 }
 function homeRender(){
-var hs=app.hs||"sheets",keys=["matches","teams","season","sheets","video","convert","scout","scoutm","scoutlib","pa","vm"];
-if(["sheets","teams","scoutlib","pa","vm","video","convert","scout"].indexOf(hs)<0)hs="sheets";
+var hs=app.hs||"sheets",keys=["matches","teams","season","sheets","video","convert","scout","scoutm","scoutlib","pa","vm","ta"];
+if(["sheets","teams","scoutlib","pa","vm","ta","video","convert","scout"].indexOf(hs)<0)hs="sheets";
 if(hs!=="vm"&&typeof vmLeave==="function")vmLeave();
 keys.forEach(function(k){$("hs-"+k).hidden=k!==hs;});
 var nb=$("hnav").querySelectorAll("[data-hs]");
@@ -4974,7 +5058,7 @@ function list(f,empty,card){var r=L.filter(f).map(card||sheetCard).join("");retu
 $("hl-sheets").innerHTML=list(function(t){return t.type==="dir"||t.type==="rot"||t.type==="plan"||t.type==="rs"||t.type==="rcv";},"Henüz sheet yok. Yukarıdaki kartlardan yeni bir tane başlat.");
 var ML=L.filter(function(t){return t.type==="match";}).sort(function(a,b){var x=(a.info&&a.info.date)||"",y=(b.info&&b.info.date)||"";return x&&y&&x!==y?(x<y?1:-1):((b.updated||0)-(a.updated||0));});
 $("hl-matches").innerHTML=ML.length?ML.map(matchCard).join(""):'<div class="empty">Henüz maç yok. Yukarıdan iki takım seçip maçı başlat.</div>';
-nmRender();if(hs==="scoutlib"){lbRender();sdRender();ccRender();}if(hs==="pa")paRender();if(hs==="vm")vmRender();if(hs==="scout")scRender();if(hs==="scoutm"&&typeof SM_READY!=="undefined")smRender();
+nmRender();if(hs==="scoutlib"){lbRender();sdRender();ccRender();}if(hs==="pa")paRender();if(hs==="vm")vmRender();if(hs==="ta")taRender();if(hs==="scout")scRender();if(hs==="scoutm"&&typeof SM_READY!=="undefined")smRender();
 var cs=clubsSorted();
 var ed=app.tm?clubById(app.tm):null;
 if(app.tm&&!ed)app.tm=null;
