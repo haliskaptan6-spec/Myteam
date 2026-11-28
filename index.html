@@ -873,6 +873,7 @@ var w=await fh.createWritable();await w.write(text);await w.close();
 }
 async function bkWrite(){
 if(!BK.h||BK.need||BK.busy)return false;
+if(!IMGREADY){clearTimeout(BK.timer);BK.timer=setTimeout(bkWrite,1500);return false;} /* fotoğraflar yüklenmeden yedek yazılmasın */
 if(!app.teams||!app.teams.length){return false;}
 BK.busy=true;
 try{
@@ -1845,9 +1846,34 @@ $("tn").value="";$("dlerr").textContent="";d.showModal();$("tn").focus();
 var rHi=null,rDel=[],rMg={g:false,b:false};
 var R=null,rp=null,rHm=0,rHk=0,rResOn={"#":true,"+":true,"-":true,"!":true,"=":true,"/":true};
 var RW=[["g","#+ REC"],["b","- ! REC"]];
-var IMGK="saha-img-v1",IMG={},imgPushed={};
+/* Fotoğraflar ve ısı haritaları tarayıcı veritabanında (IndexedDB) saklanır; localStorage'ın ~5 MB sınırına takılmaz.
+   Eski sürümün localStorage'daki fotoğrafları ilk açılışta buraya taşınır. Veritabanı açılamazsa localStorage'a geri dönülür. */
+var IMGK="saha-img-v1",IMG={},imgPushed={},IMGREADY=false,IMGDB=null,IMGDISK={},IMGT=0,IMGLS=false;
 try{IMG=JSON.parse(localStorage.getItem(IMGK)||"{}")||{};}catch(x){IMG={};}
-function imgSave(){try{localStorage.setItem(IMGK,JSON.stringify(IMG));}catch(x){return false;}return true;}
+function imgLs(){try{localStorage.setItem(IMGK,JSON.stringify(IMG));}catch(x){return false;}return true;}
+function imgFlush(done){
+if(!IMGDB){if(done)done(false);return;}
+try{var tx=IMGDB.transaction("i","readwrite"),st=tx.objectStore("i"),put={},del={};
+Object.keys(IMG).forEach(function(k){if(!IMGDISK[k]){st.put(IMG[k],k);put[k]=1;}});
+Object.keys(IMGDISK).forEach(function(k){if(!(k in IMG)){st.delete(k);del[k]=1;}});
+tx.oncomplete=function(){Object.keys(put).forEach(function(k){IMGDISK[k]=1;});Object.keys(del).forEach(function(k){delete IMGDISK[k];});if(done)done(true);};
+tx.onerror=tx.onabort=function(){var r=$("rerr");if(r)r.textContent="Fotoğraf kaydedilemedi: bilgisayarın diskinde yer kalmamış olabilir.";if(done)done(false);};
+}catch(x){if(done)done(false);}}
+function imgSave(){if(IMGLS)return imgLs();if(IMGREADY){clearTimeout(IMGT);IMGT=setTimeout(imgFlush,30);}return true;}
+(function(){
+function fallback(){IMGLS=true;IMGREADY=true;}
+try{var q=indexedDB.open("saha-img",1);
+q.onupgradeneeded=function(){q.result.createObjectStore("i");};
+q.onerror=fallback;
+q.onsuccess=function(){IMGDB=q.result;
+  var c=IMGDB.transaction("i").objectStore("i").openCursor(),seen={};
+  c.onerror=fallback;
+  c.onsuccess=function(){var cur=c.result;if(cur){seen[cur.key]=1;IMGDISK[cur.key]=1;if(!(cur.key in IMG))IMG[cur.key]=cur.value;cur.continue();return;}
+    IMGREADY=true;
+    imgFlush(function(ok){if(ok){try{localStorage.removeItem(IMGK);}catch(x){}}});
+    try{if(typeof R!=="undefined"&&R&&!$("tab-rot").hidden)rotRender();}catch(x){}};};
+}catch(x){fallback();}
+})();
 var HK=["im","im2"],HKL=["QUICK","HIGH BALL"];
 function blankHm(){return {im:"",im2:"",no:"",nm:""};}
 function blankRP(){var nl=[];for(var i=0;i<16;i++)nl.push("");return {atk:[],sel:{g:"K1",b:"K1"},nt:"",nl:nl,hm:[blankHm(),blankHm(),blankHm()]};}
@@ -2192,7 +2218,7 @@ rImgFit(f,function(u){
 if(!u){$("rerr").textContent="Bu dosya fotoğraf olarak okunamadı";return;}
 var m=P.hm[i],old=m[HK[kk]],nid=uid();
 IMG[nid]=u;
-if(!imgSave()){delete IMG[nid];$("rerr").textContent="Tarayıcı belleği dolu. Eski bir fotoğrafı kaldırıp tekrar dene";return;}
+if(!imgSave()){delete IMG[nid];$("rerr").textContent="Fotoğraf kaydedilemedi: tarayıcı depolaması dolu.";return;}
 m[HK[kk]]=nid;
 if(old){delete IMG[old];imgSave();}
 $("rerr").textContent="";
@@ -3504,7 +3530,7 @@ if(!jobs.length)return;
 var left=jobs.length;
 jobs.forEach(function(j){hmImage(j.L,HD.no+" "+nm,j.ks.map(hmL).join(", ")+(HD.rot?" · P"+R.d.rot:"")+(HD.so?" · sideout":""),function(u){
 if(u){var old=m[HK[j.k]],nid=uid();IMG[nid]=u;if(imgSave()){m[HK[j.k]]=nid;if(old){delete IMG[old];imgSave();}}else{delete IMG[nid];fail=true;}}else fail=true;
-if(--left===0){m.no=HD.no;if(!m.nm)m.nm=nm;R.d.hmt=HD.t;HD=null;$("hmdlg").close();save();rotRender();$("rerr").textContent=fail?"Isı haritası kaydedilemedi. Tarayıcı belleği dolu olabilir; eski bir fotoğrafı kaldırıp tekrar dene.":"";}});});}
+if(--left===0){m.no=HD.no;if(!m.nm)m.nm=nm;R.d.hmt=HD.t;HD=null;$("hmdlg").close();save();rotRender();$("rerr").textContent=fail?"Isı haritası oluşturulamadı ya da kaydedilemedi. Sayfayı yenileyip tekrar dene.":"";}});});}
 (function(){
 var d=document.createElement("dialog");d.id="hmdlg";d.style.cssText="max-width:min(620px,94vw);border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel);color:var(--text)";document.body.appendChild(d);
 d.addEventListener("close",function(){HD=null;});
