@@ -274,7 +274,7 @@ svg.rsvg2{width:100%;height:auto;max-height:280px;display:block;background:none;
 .rvk4>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.rvk4 b{display:block;font-size:22px}.rvk4 span{font-size:11px;color:var(--muted)}
 table.rvt{min-width:0;font-size:13px}.rvt th,.rvt td{padding:4px 7px;text-align:center}.rvt th:first-child{text-align:left}.rvt tr.tot td,.rvt tr.tot th{background:var(--court)}.rvt tr.sel td{background:var(--accent-bg)}.rvt tr.wz th,.rvt tr.wz td{background:#f6d4d4;color:#7a0f14;font-weight:600}
 .sdl table.rvt th,.sdl table.rvt td{padding:4px 5px}.sdn{padding:2px 5px!important}.sdg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:10px}.sdr{order:-1;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:900px){.sdr{grid-template-columns:1fr}}#sdvid{max-height:72vh}.sdn{border:0;background:none;padding:2px 8px;cursor:pointer;color:inherit;font:inherit;text-decoration:underline;border-radius:6px;min-height:0}.sdn.on{background:var(--accent);color:#fff;text-decoration:none}#sdp .sdrow{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;width:100%;text-align:left;padding:6px 10px;margin:2px 0;font-size:13px}#sdp .sdrow.on{border-color:var(--accent);background:var(--accent-bg)}#sdp{max-height:440px;overflow:auto;margin-top:0}@media(max-width:900px){#sdp{max-height:46vh}}
-.tag{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:14px;margin-top:10px}.tag.sm{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.tap{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tap h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.tag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(540px,100%),1fr));gap:14px;margin-top:10px}.tag.sm{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}.tap{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tap h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .vmg{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}.vml{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .vmrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;padding:0 8px;border-bottom:1px solid var(--line)}.vmrow.on{background:var(--accent-bg)}.vmrow button{border:0;background:none;text-align:left;padding:5px 0;min-height:30px;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vmrow.no button{color:var(--muted)}.vmrow span{font-size:11px;color:var(--muted);white-space:nowrap}
 .vmw{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}.vmw video{width:100%;height:100%;display:block;object-fit:contain}.vmw img{position:absolute;left:1.2%;top:2%;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
@@ -3692,7 +3692,7 @@ if(VM.auto){if(!vmStep(1))vmEnd();}else v.pause();});
 v.addEventListener("ended",function(){if(VM.auto){VM.stop=null;if(!vmStep(1))vmEnd();}});
 })();
 /* ---- TEAM ANALYSIS: atak dağılımı (oyun kurgusu) bölge bölge, sideout ve devam eden oyun ayrı ---- */
-var TA={tab:"zone",t:"",ms:{},who:"me",rec:{}},TATABS=[["zone","Zone chart"]],TAX={PR:1,VA:1}; /* TAX: pasör plasesi kodları, zone chart'a girmez, ayrı gösterilir */ /* TEAM ANALYSIS içindeki alt bölümler */
+var TA={tab:"zone",t:"",ms:{},who:"me",rec:{},rp:0,rz:{}},TATABS=[["zone","Zone chart"],["rec","Karşılama"]],TAX={PR:1,VA:1}; /* TAX: pasör plasesi kodları, zone chart'a girmez, ayrı gösterilir */ /* TEAM ANALYSIS içindeki alt bölümler */
 function taData(){
 var I=paIndex();
 if(!I.teams[TA.t]){var T0=paTeams().slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0];TA.t=T0?T0.k:"";TA.ms={};}
@@ -3737,6 +3737,89 @@ function taStat(L){var n=L.length,k=0,e=0;L.forEach(function(a){if(a.ev==="#")k+
 function taPair(L,big,rec){
 var so=L.filter(function(a){return a.so&&(!rvOn(TA.rec)||TA.rec[a.rec]);}),tr=L.filter(function(a){return !a.so;});
 return '<div class="tap"><div><h4>Sideout'+(rec?rec:"")+'</h4>'+(so.length?taCourt(so,big):'<div class="empty">Atak yok</div>')+'<p class="lbl" style="margin:4px 0 0;font-size:12px">'+taStat(so)+'</p></div><div><h4>Devam eden oyun</h4>'+(tr.length?taCourt(tr,big):'<div class="empty">Atak yok</div>')+'<p class="lbl" style="margin:4px 0 0;font-size:12px">'+taStat(tr)+'</p></div></div>';}
+/* ---- TEAM ANALYSIS: servis karşılama ---- */
+/* r: {z: karşılama zonu (scoutta karşılamanın bitiş zonu), ev: değer, rot: pasör pozisyonu, att: karşılamadan sonraki ilk atak} */
+function taRecData(D){
+var T=D.T,opp=TA.who!=="me",L=[];
+D.its.forEach(function(x){var me=T.ids[x.id],ax=(HMX[x.id]||{}).ax,cur=null;
+  sdActs(x).forEach(function(a,i){
+    if(a.sk==="S"){cur=null;return;}
+    if(a.sk==="R"){cur=null;if((a.tm===me)===opp)return;var e=ax?ax[i]:null;
+      cur={on:x.teams[a.tm]||"?",tm:a.tm,k:x.id+":"+i,g:x.id+"|"+a.st+"|R"+a.tm,z:/[1-9]/.test(a.ez||"")?a.ez:"",sz:a.sz||"",ez:a.ez||"",ev:a.ev,rot:e?(e[3]||0):0,sb:e?e[0]:"",cs:e?e[1]:0,ce:e?e[2]:0,cb:"",att:null,done:false};L.push(cur);return;}
+    if(!cur||cur.done)return;
+    if(a.tm!==cur.tm){cur.done=true;return;} /* top karşıya geçti: bu karşılamadan atak çıkmadı */
+    if(a.sk==="A"){var raw=a.cb||"?",ck=CBA[raw]||raw;cur.att={cb:ck,ev:a.ev,tip:!!TAX[raw],z:D.best[ck]||(/[1-9]/.test(a.sz||"")?a.sz:"")};cur.done=true;}
+  });});
+/* ısı haritası noktaları: koordinat varsa koordinat, yoksa zon ve alt zon (ataktaki gibi) */
+var P=hmPts(L);L.forEach(function(r,i){r.p=P[i];
+  if(r.p&&r.p.b&&!r.p.c){var w=/[A-D]/.test(r.sb)?24:52,fx=Math.sin((i+1)*12.9898)*43758.5453,fy=Math.sin((i+1)*78.233)*43758.5453;r.p.b=[Math.min(514,Math.max(166,r.p.b[0]+((fx-Math.floor(fx))*2-1)*w)),Math.min(794,Math.max(446,r.p.b[1]+((fy-Math.floor(fy))*2-1)*w))];}});
+return {L:L,hasRot:L.some(function(r){return r.rot;})};}
+var ZG={4:[0,0],3:[1,0],2:[2,0],7:[0,1],8:[1,1],9:[2,1],5:[0,2],6:[1,2],1:[2,2]},ZORD=[4,3,2,7,8,9,5,6,1];
+function rStat(A){var n=A.length,c={};RVE.forEach(function(e){c[e]=0;});A.forEach(function(r){c[r.ev]=(c[r.ev]||0)+1;});return {n:n,c:c,pos:rvPct(c["#"]+c["+"],n),per:rvPct(c["#"],n),err:rvPct(c["="],n)};}
+function recCourt(L,big){
+var by={},n=0,mx=0;L.forEach(function(r){if(!ZG[r.z])return;(by[r.z]=by[r.z]||[]).push(r);n++;});
+Object.keys(by).forEach(function(z){if(by[z].length>mx)mx=by[z].length;});
+var h='<svg viewBox="-6 -22 372 388" role="img" aria-label="Karşılama zonları"><rect x="0" y="0" width="360" height="360" fill="var(--court)" stroke="var(--line)" stroke-width="2"/>';
+ZORD.forEach(function(z){var c=ZG[z],x=c[0]*120,y=c[1]*120,A=by[z];
+  if(!A){h+='<text x="'+(x+60)+'" y="'+(y+66)+'" text-anchor="middle" font-size="18" style="fill:var(--muted);opacity:.45">'+z+'</text>';return;}
+  var st=rStat(A);
+  h+='<rect x="'+(x+2)+'" y="'+(y+2)+'" width="116" height="116" rx="6" fill="#18a37a" fill-opacity="'+(0.18+0.62*A.length/mx).toFixed(2)+'"><title>Zon '+z+': '+A.length+' karşılama · poz %'+rvF(st.pos)+' · mük %'+rvF(st.per)+' · hata %'+rvF(st.err)+'</title></rect>';
+  h+='<text x="'+(x+8)+'" y="'+(y+18)+'" font-size="12" style="fill:#fff;opacity:.8">'+z+'</text><text x="'+(x+60)+'" y="'+(y+(big?44:64))+'" text-anchor="middle" font-size="30" font-weight="700" style="fill:#fff">%'+Math.round(A.length/n*100)+'</text>';
+  h+='<text x="'+(x+60)+'" y="'+(y+(big?61:86))+'" text-anchor="middle" font-size="13" style="fill:#fff">'+A.length+' karşılama</text>';
+  if(big){h+='<text x="'+(x+60)+'" y="'+(y+78)+'" text-anchor="middle" font-size="11.5" style="fill:#fff">poz %'+Math.round(st.pos)+' · mük %'+Math.round(st.per)+'</text>';
+    var bx=x+10,bw=100,yy=y+90;RVE.forEach(function(e){var w=st.c[e]/A.length*bw;if(w<=0)return;h+='<rect x="'+bx.toFixed(1)+'" y="'+yy+'" width="'+Math.max(0,w-1).toFixed(1)+'" height="14" fill="'+RC[e]+'"><title>'+e+': '+st.c[e]+'</title></rect>';if(w>16)h+='<text x="'+(bx+w/2).toFixed(1)+'" y="'+(yy+11)+'" text-anchor="middle" font-size="10" font-weight="700" style="fill:#fff">'+e+'</text>';bx+=w;});}});
+h+='<line x1="-6" y1="0" x2="366" y2="0" stroke="var(--text)" stroke-width="5"/><text x="180" y="-8" text-anchor="middle" font-size="11" style="fill:var(--muted)">FİLE</text>';
+return h+'</svg>';}
+function recChart(L){
+var by={};L.forEach(function(r){if(ZG[r.z])(by[r.z]=by[r.z]||[]).push(r);});
+var zs=Object.keys(by).sort(function(a,b){return by[b].length-by[a].length;});
+if(!zs.length)return '<div class="empty">Karşılama yok.</div>';
+var h='<table class="pacmp rch"><tbody>';
+zs.forEach(function(z){var A=by[z],st=rStat(A);
+  h+='<tr><td class="l" style="width:70px">Zon '+z+'</td><td><div style="display:flex;height:22px;border-radius:5px;overflow:hidden">'+RVE.map(function(e){var v=st.c[e];if(!v)return "";var w=v/A.length*100;return '<div title="'+e+': '+v+' (%'+rvF(rvPct(v,A.length))+')" style="width:'+w.toFixed(2)+'%;background:'+RC[e]+';color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--panel)">'+(w>7?e+" "+v:"")+'</div>';}).join("")+'</div></td><td class="v" style="width:54px">'+A.length+'</td><td class="v" style="width:96px">poz %'+rvF(st.pos)+'</td><td class="v" style="width:96px">hata %'+rvF(st.err)+'</td></tr>';});
+return h+'</tbody></table><div class="paleg">'+RVE.map(function(e){return '<span><i style="background:'+RC[e]+'"></i>'+e+'</span>';}).join("")+'</div>';}
+function recPlay(L){/* karşılama zonuna göre ilk atağın yapıldığı zon */
+var cols=[4,3,2,7,8,9,5,6,1],rows={},used={};
+L.forEach(function(r){if(!ZG[r.z])return;var o=rows[r.z]||(rows[r.z]={n:0,c:{},tip:0,none:0});o.n++;
+  if(!r.att)o.none++;else if(r.att.tip)o.tip++;else if(r.att.z){o.c[r.att.z]=(o.c[r.att.z]||0)+1;used[r.att.z]=1;}else o.none++;});
+cols=cols.filter(function(z){return used[z];});
+var rz=Object.keys(rows).sort(function(a,b){return rows[b].n-rows[a].n;});
+if(!rz.length)return '<div class="empty">Karşılama yok.</div>';
+var h='<div class="tw"><table class="rvt"><thead><tr><th>Karşılama zonu</th><th>Karşılama</th>'+cols.map(function(z){return '<th>Atak '+z+' %</th>';}).join("")+'<th>Plase (PR, VA) %</th><th>Atak yok %</th></tr></thead><tbody>';
+rz.forEach(function(z){var o=rows[z],mx=0;cols.forEach(function(c){if((o.c[c]||0)>mx)mx=o.c[c];});
+  h+='<tr><th>Zon '+z+'</th><td>'+o.n+'</td>'+cols.map(function(c){var v=o.c[c]||0;return '<td'+(v&&v===mx?' style="font-weight:800;color:var(--accent)"':'')+'>'+(v?rvF(rvPct(v,o.n)):'<span class="lbl">0</span>')+'</td>';}).join("")+'<td>'+rvF(rvPct(o.tip,o.n))+'</td><td>'+rvF(rvPct(o.none,o.n))+'</td></tr>';});
+return h+'</tbody></table></div>';}
+function taRecView(D,RD){
+var T=D.T,opp=TA.who!=="me",vf=function(r){return !rvOn(TA.rec)||TA.rec[r.ev];},pf=function(r){return !TA.rp||r.rot===TA.rp;};
+var h='<svg width="0" height="0" style="position:absolute;width:0;height:0;border:0;overflow:hidden" aria-hidden="true">'+hmDefs()+'</svg>';
+if(!RD.L.length)return h+'<div class="empty" style="margin-top:10px">Bu seçimde karşılama yok.</div>';
+var pc={};RD.L.forEach(function(r){if(r.rot)pc[r.rot]=(pc[r.rot]||0)+1;});
+h+='<div class="row" style="margin-top:8px"><span class="lbl">Pasör pozisyonu</span><button class="rb2'+(!TA.rp?" on":"")+'" data-tarp="0">Tümü</button>'+ROTS.filter(function(r){return pc[r];}).map(function(r){return '<button class="rb2'+(TA.rp===r?" on":"")+'" data-tarp="'+r+'">P'+r+' <small>'+pc[r]+'</small></button>';}).join("")+'</div>';
+var vl=rvOn(TA.rec)?" · değer "+Object.keys(TA.rec).join(" "):"",pl=TA.rp?" · P"+TA.rp:"";
+var L=RD.L.filter(function(r){return vf(r)&&pf(r);}),who=opp?"Rakiplerin "+esc(T.name)+" servislerini karşılaması":esc(T.name)+" servis karşılama";
+if(TA.who==="each"){var g={},ord=[];L.forEach(function(r){if(!g[r.on]){g[r.on]=[];ord.push(r.on);}g[r.on].push(r);});
+  return h+'<h2 class="hsub" style="margin-top:12px">'+who+' (ayrı ayrı)'+vl+pl+'</h2><div class="tag">'+ord.map(function(nm){var st=rStat(g[nm]);return '<div class="pac"><h3>'+esc(nm)+'</h3><div class="tap"><div><h4>Karşılama zonları</h4>'+recCourt(g[nm],true)+'</div><div><h4>Isı haritası</h4>'+hmCourt(g[nm],false,nm)+'</div></div><p class="lbl" style="margin:6px 0 0;font-size:12px">'+st.n+' karşılama · poz %'+rvF(st.pos)+' · mük %'+rvF(st.per)+' · hata %'+rvF(st.err)+'</p></div>';}).join("")+'</div>';}
+var st=rStat(L);
+h+='<h2 class="hsub" style="margin-top:12px">'+who+vl+pl+'</h2>';
+h+='<div class="tag"><div class="pac"><h3>Karşılama zone chart</h3>'+recCourt(L,true)+'<p class="lbl" style="margin:6px 0 0;font-size:12px">'+st.n+' karşılama · poz %'+rvF(st.pos)+' · mük %'+rvF(st.per)+' · hata %'+rvF(st.err)+'. Yüzde: karşılamaların o zona düşen payı.</p></div>';
+h+='<div class="pac"><h3>Karşılama ısı haritası'+(vl?" ("+Object.keys(TA.rec).join(" ")+")":"")+'</h3>'+hmCourt(L,false,"Karşılama")+'<p class="lbl" style="margin:6px 0 0;font-size:12px">Bir karşılama değeri seçince o değerdeki karşılamaların en çok nereden yapıldığını gösterir.</p></div></div>';
+h+='<h2 class="hsub" style="margin-top:14px">Zonlara göre karşılama değerleri</h2><div class="pac">'+recChart(L)+'</div>';
+var LP=RD.L.filter(pf);
+h+='<h2 class="hsub" style="margin-top:14px">Değere göre ısı haritaları'+pl+'</h2><div class="tag sm" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">'+RVE.map(function(e){var A=LP.filter(function(r){return r.ev===e;});if(!A.length)return "";return '<div class="pac"><h3><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+RC[e]+';margin-right:6px"></i>'+e+' <small class="lbl">'+A.length+' karşılama</small></h3>'+hmCourt(A,false,e)+'</div>';}).join("")+'</div>';
+/* oyun kurgusu */
+var LV=RD.L.filter(vf),rzc={};LV.filter(pf).forEach(function(r){if(ZG[r.z])rzc[r.z]=(rzc[r.z]||0)+1;});
+Object.keys(TA.rz).forEach(function(z){if(!rzc[z])delete TA.rz[z];});
+var LZ=LV.filter(function(r){return pf(r)&&(!rvOn(TA.rz)||TA.rz[r.z]);}),AT=[];
+LZ.forEach(function(r){if(r.att&&!r.att.tip&&r.att.z)AT.push({z:r.att.z,ev:r.att.ev,cb:r.att.cb});});
+var tips=LZ.filter(function(r){return r.att&&r.att.tip;}).length,none=LZ.filter(function(r){return !r.att;}).length;
+h+='<h2 class="hsub" style="margin-top:14px">Karşılamadan sonraki oyun kurgusu'+vl+pl+'</h2>';
+h+='<div class="row"><span class="lbl">Karşılama zonu</span><button class="rb2'+(!rvOn(TA.rz)?" on":"")+'" data-tarz="ALL">Tümü</button>'+ZORD.filter(function(z){return rzc[z];}).map(function(z){return '<button class="rb2'+(TA.rz[z]?" on":"")+'" data-tarz="'+z+'">Zon '+z+' <small>'+rzc[z]+'</small></button>';}).join("")+'</div>';
+h+='<div class="tag" style="margin-top:8px"><div class="pac"><h3>İlk atağın yapıldığı zon'+(rvOn(TA.rz)?" · karşılama zonu "+Object.keys(TA.rz).join(", "):"")+'</h3>'+(AT.length?taCourt(AT,true):'<div class="empty">Atak yok</div>')+'<p class="lbl" style="margin:4px 0 0;font-size:12px">'+taStat(AT)+' · '+LZ.length+' karşılamanın '+tips+' tanesinden sonra pasör plasesi (PR, VA), '+none+' tanesinden sonra atak yok.</p></div>';
+h+='<div class="pac"><h3>Karşılama zonu → atak zonu (%)'+pl+'</h3>'+recPlay(LV.filter(pf))+'<p class="lbl" style="margin:8px 0 0;font-size:12px">Her satır, o zondan yapılan karşılamalardan sonra ilk atağın hangi zondan yapıldığını gösterir. En sık olan koyu.</p></div></div>';
+if(RD.hasRot&&!TA.rp)h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyonuna göre karşılama'+vl+'</h2><div class="tag sm">'+ROTS.map(function(r){var A=RD.L.filter(function(q){return q.rot===r&&vf(q);});var s2=rStat(A);return '<div class="pac"><h3>P'+r+' <small class="lbl">'+s2.n+' karşılama · poz %'+rvF(s2.pos)+'</small></h3>'+(A.length?recCourt(A,false):'<div class="empty">Karşılama yok</div>')+'</div>';}).join("")+'</div>';
+else if(!RD.hasRot)h+='<div class="empty" style="margin-top:10px">Pasör pozisyonu okunamadı: scout dosyaları bu cihazda saklı değil. SCOUTLAR bölümünden yeniden yükle.</div>';
+h+='<p class="lbl" style="margin-top:10px;font-size:12px">Karşılama zonu: scoutta karşılamanın yazıldığı bitiş zonu. Poz %: # ve + karşılamaların payı. Oyun kurgusu: karşılayan takımın o ralliden sonraki ilk atağı; atak kodları Zone chart sekmesindeki bölgelerine yazılır. Isı haritasında koordinatı olmayan karşılamalar zon ya da alt zon içine dağıtılarak konur.</p>';
+return h;}
 function taRender(){
 var el=$("ta-body");if(!el)return;
 if(!paTeams().length){el.innerHTML='<div class="empty">Analiz için önce SCOUTLAR bölümünden (ya da Rotation Detail sayfasından) scout yükle.</div>';return;}
@@ -3748,9 +3831,11 @@ var T=D.T,opp=TA.who!=="me";
 var h='<div class="row">'+TATABS.map(function(q){return '<button class="rb2'+(TA.tab===q[0]?" on":"")+'" data-tatab="'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:8px"><label class="lbl" for="tat">Takım</label><select id="tat">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===TA.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select></div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar</span><button class="rb2'+(!rvOn(TA.ms)?" on":"")+'" data-tams="ALL">Tümü</button>'+D.all.map(function(x){var ti=T.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(TA.ms[x.id]?" on":"")+'" data-tams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Kimin oyunu</span>'+[["me",T.name],["opp","Rakipler (toplam)"],["each","Rakipler (ayrı ayrı)"]].map(function(q){return '<button class="rb2'+(TA.who===q[0]?" on":"")+'" data-tawho="'+q[0]+'">'+esc(q[1])+'</button>';}).join("")+'</div>';
-var rc={};D.L.forEach(function(a){if(a.so)rc[a.rec]=(rc[a.rec]||0)+1;});
-h+='<div class="row" style="margin-top:8px"><span class="lbl">Karşılama değeri (sideout)</span><button class="rb2'+(!rvOn(TA.rec)?" on":"")+'" data-tarec="ALL">Tümü</button>'+RVE.filter(function(e){return rc[e];}).map(function(e){return '<button class="rb2'+(TA.rec[e]?" on":"")+'" data-tarec="'+e+'">'+e+' <small>'+rc[e]+'</small></button>';}).join("")+'</div>';
+var RD=TA.tab==="rec"?taRecData(D):null,rc={};
+if(RD)RD.L.forEach(function(r){rc[r.ev]=(rc[r.ev]||0)+1;});else D.L.forEach(function(a){if(a.so)rc[a.rec]=(rc[a.rec]||0)+1;});
+h+='<div class="row" style="margin-top:8px"><span class="lbl">Karşılama değeri'+(RD?'':' (sideout)')+'</span><button class="rb2'+(!rvOn(TA.rec)?" on":"")+'" data-tarec="ALL">Tümü</button>'+RVE.filter(function(e){return rc[e];}).map(function(e){return '<button class="rb2'+(TA.rec[e]?" on":"")+'" data-tarec="'+e+'">'+e+' <small>'+rc[e]+'</small></button>';}).join("")+'</div>';
 var rl=rvOn(TA.rec)?" · karşılama "+Object.keys(TA.rec).join(" "):"";
+if(RD){el.innerHTML=h+taRecView(D,RD);return;}
 if(!D.L.length){el.innerHTML=h+'<div class="empty" style="margin-top:10px">Bu seçimde atak yok.</div>';return;}
 if(TA.who==="each"){
 var g={},ord=[];D.L.forEach(function(a){if(!g[a.on]){g[a.on]=[];ord.push(a.on);}g[a.on].push(a);});
@@ -3777,6 +3862,8 @@ el.innerHTML=h;}
 var root=$("hs-ta");
 root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
 if((a=b.getAttribute("data-tatab"))){TA.tab=a;taRender();return;}
+if((a=b.getAttribute("data-tarp"))!==null){TA.rp=+a;taRender();return;}
+if((a=b.getAttribute("data-tarz"))){if(a==="ALL")TA.rz={};else if(TA.rz[a])delete TA.rz[a];else TA.rz[a]=1;taRender();return;}
 if((a=b.getAttribute("data-tams"))){if(a==="ALL")TA.ms={};else if(TA.ms[a])delete TA.ms[a];else TA.ms[a]=1;taRender();return;}
 if((a=b.getAttribute("data-tawho"))){TA.who=a;taRender();return;}
 if((a=b.getAttribute("data-tarec"))){if(a==="ALL")TA.rec={};else if(TA.rec[a])delete TA.rec[a];else TA.rec[a]=1;taRender();return;}
