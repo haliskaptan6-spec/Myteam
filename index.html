@@ -3870,23 +3870,54 @@ if((a=b.getAttribute("data-tarec"))){if(a==="ALL")TA.rec={};else if(TA.rec[a])de
 });
 root.addEventListener("change",function(e){if(e.target.id==="tat"){TA.t=e.target.value;TA.ms={};TA.rec={};taRender();}});
 })();
+/* ---- Skill detay tablosu: takımın bütün oyuncuları tek tabloda ---- */
+var PAT=[ /* [anahtar, grup, başlık, değer(o), ondalık türü: n=tam sayı, p=yüzde, d=2 hane] */
+["sets","","Set",function(o){return o.ns;},"n"],
+["pts","Sayı","Top",function(o){return o.pts.SO+o.pts.BP;},"n"],["sop","Sayı","SO",function(o){return o.pts.SO;},"n"],["bpp","Sayı","BP",function(o){return o.pts.BP;},"n"],["pps","Sayı","/set",function(o){return o.ns?(o.pts.SO+o.pts.BP)/o.ns:null;},"d"],
+["sn","Servis","Top",function(o){return o.n.S;},"n"],["sa","Servis","As",function(o){return o.c.S["#"];},"n"],["se","Servis","Hata",function(o){return o.c.S["="];},"n"],["sv","Servis","Verim %",function(o){return paDiv(o.c.S["#"]-o.c.S["="],o.n.S);},"p"],
+["rn","Karşılama","Top",function(o){return o.n.R;},"n"],["rper","Karşılama","Mük %",function(o){return paDiv(o.c.R["#"],o.n.R);},"p"],["rpos","Karşılama","Poz %",function(o){return paDiv(o.c.R["#"]+o.c.R["+"],o.n.R);},"p"],["rerr","Karşılama","Hata %",function(o){return paDiv(o.c.R["="],o.n.R);},"p"],
+["an","Atak","Top",function(o){return o.n.A;},"n"],["ak","Atak","Sayı",function(o){return o.c.A["#"];},"n"],["ae","Atak","Hata",function(o){return o.c.A["="];},"n"],["ab","Atak","Blok",function(o){return o.c.A["/"];},"n"],["akp","Atak","Sayı %",function(o){return paDiv(o.c.A["#"],o.n.A);},"p"],["aef","Atak","Verim %",function(o){return paDiv(o.c.A["#"]-o.c.A["="]-o.c.A["/"],o.n.A);},"p"],
+["bk","Blok","Sayı",function(o){return o.c.B["#"];},"n"],["bks","Blok","/set",function(o){return o.ns?o.c.B["#"]/o.ns:null;},"d"],
+["dn","Savunma","Top",function(o){return o.n.D;},"n"],["dpos","Savunma","Poz %",function(o){return paDiv(o.c.D["#"]+o.c.D["+"],o.n.D);},"p"],
+["en","Pas","Top",function(o){return o.n.E;},"n"]];
+function paTv(v,t){return v==null||isNaN(v)?"-":t==="n"?String(v):paFmt(v,t==="d");}
+function paTable(sel,T){
+var I=paIndex(),TT=I.teams[sel.k],P=paPlayers(sel.k),srt=PA.sort||(PA.sort={k:"pts",d:-1});
+var rows=P.map(function(q){var o=paAgg({k:sel.k,no:q.no,ids:sel.ids,ph:PA.ph});return {q:q,o:o};}).filter(function(r){var o=r.o;return o.n.S+o.n.R+o.n.A+o.n.B+o.n.D+o.n.E+o.n.F>0;});
+var col=PAT.filter(function(c){return c[0]===srt.k;})[0]||PAT[1];
+rows.sort(function(a,b){var x=col[3](a.o),y=col[3](b.o);if(x==null&&y==null)return +a.q.no-+b.q.no;if(x==null)return 1;if(y==null)return -1;return (x-y)*srt.d||(+a.q.no-+b.q.no);});
+var tot=paAgg({k:sel.k,ids:sel.ids,ph:PA.ph}),grp=[],last=null;
+PAT.forEach(function(c){if(c[1]!==last){grp.push([c[1],1]);last=c[1];}else grp[grp.length-1][1]++;});
+var pht=PA.ph==="SO"?" · sideout fazı":PA.ph==="BP"?" · break point fazı":"";
+var h='<div class="row" style="margin-top:12px"><h2 class="hsub" style="margin:0">Skill detay: '+esc(TT.name)+pht+'</h2><button id="pacsv" style="margin-left:auto">Excel\'e aktar (CSV)</button></div>';
+h+='<div class="tw" style="margin-top:8px"><table class="rvt pat"><thead><tr><th rowspan="2" style="text-align:left">Oyuncu</th>'+grp.map(function(g){return '<th colspan="'+g[1]+'"'+(g[0]?' style="border-bottom:2px solid var(--accent)"':'')+'>'+g[0]+'</th>';}).join("")+'</tr><tr>'+PAT.map(function(c){var on=c[0]===srt.k;return '<th style="white-space:nowrap"><button data-pasort="'+c[0]+'" title="Sırala" style="border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;cursor:pointer;color:'+(on?'var(--accent)':'inherit')+'">'+c[2]+(on?(srt.d<0?" ▼":" ▲"):"")+'</button></th>';}).join("")+'</tr></thead><tbody>';
+var GS={"Servis":"S","Karşılama":"R","Atak":"A","Savunma":"D"};function okN(c,o){return c[4]!=="p"||!GS[c[1]]||o.n[GS[c[1]]]>=10;} /* yüzdelerde en az 10 aksiyon */
+function best(c){if(c[4]==="n"&&c[0]==="sets")return null;var v=rows.filter(function(r){return okN(c,r.o);}).map(function(r){return c[3](r.o);}).filter(function(x){return x!=null;});if(!v.length)return null;var bad=/err|^se$|^ae$|^ab$/.test(c[0]);return bad?null:Math.max.apply(null,v);}
+var bests=PAT.map(best);
+rows.forEach(function(r){var q=r.q;h+='<tr><th style="text-align:left;white-space:nowrap">'+esc(q.no+" "+q.name)+(q.pos==="L"?' <small class="lbl">L</small>':'')+'</th>'+PAT.map(function(c,i){var v=c[3](r.o),b=bests[i]!=null&&v!=null&&v===bests[i]&&v>0&&okN(c,r.o);return '<td'+(b?' style="font-weight:800;color:var(--accent)"':'')+'>'+paTv(v,c[4])+'</td>';}).join("")+'</tr>';});
+h+='<tr style="border-top:2px solid var(--line)"><th style="text-align:left">TAKIM</th>'+PAT.map(function(c){return '<td><b>'+paTv(c[3](tot),c[4])+'</b></td>';}).join("")+'</tr>';
+h+='</tbody></table></div><p class="lbl" style="margin-top:10px;font-size:12px">Başlığa bas: o sütuna göre sıralanır, tekrar basınca ters çevrilir. Vurgulu değer o sütunun en iyisi (yüzdelerde en az 10 aksiyonu olanlar arasında). Sayı: # ile biten atak, blok ve servis; SO sideout, BP break point. Servis verim: (# - =) / top. Atak verim: (# - = - /) / top; Blok sütunu rakibin blokladığı ataklar. Karşılama ve savunma poz %: # ve +.</p>';
+PA._csv=function(){var L=[["Oyuncu"].concat(PAT.map(function(c){return (c[1]?c[1]+" ":"")+c[2];}))];rows.forEach(function(r){L.push([r.q.no+" "+r.q.name].concat(PAT.map(function(c){return paTv(c[3](r.o),c[4]);})));});L.push(["TAKIM"].concat(PAT.map(function(c){return paTv(c[3](tot),c[4]);})));
+  return "\ufeff"+L.map(function(a){return a.map(function(x){x=String(x);return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(";");}).join("\r\n");};
+return h;}
 function paRender(){
 var el=$("pa-body");if(!el)return;
 $("hs-pa").querySelector("h1").textContent=PA.solo&&PA.mode==="h"?"HEAT MAPS":"PLAYER ANALYSIS";
 if(!paFix()){el.innerHTML='<div class="empty">Analiz için önce SCOUTLAR bölümünden scout yükle. Eski sürümle yüklenmiş scoutlarda aksiyon verisi yoktur; aynı dosyayı bir kez yeniden yüklemen yeterli.</div>';return;}
-var I=paIndex(),md=PA.mode,team=md==="t",solo=!!PA.solo&&md==="h";
+var I=paIndex(),md=PA.mode,team=md==="t"||md==="s",solo=!!PA.solo&&md==="h";
 $("hs-pa").querySelector("h1").textContent=solo?"HEAT MAPS":"PLAYER ANALYSIS";
 if(solo){var nb=$("hnav").querySelectorAll("[data-hs]");for(var ni=0;ni<nb.length;ni++)nb[ni].classList.toggle("on",nb[ni].getAttribute("data-hs")==="sheets");
 el.innerHTML='<div class="row"><button data-hmback="1">Sheetlere dön</button></div>'+paHeat();return;}
-var h='<div class="row"><button class="rb2'+(md==="p"?" on":"")+'" data-pam="p">Oyuncu</button><button class="rb2'+(md==="c"?" on":"")+'" data-pam="c">İki oyuncu kıyasla</button><button class="rb2'+(md==="t"?" on":"")+'" data-pam="t">Takım kıyasla</button><button class="rb2'+(md==="l"?" on":"")+'" data-pam="l">Tüm takımlar</button><button class="rb2'+(md==="h"?" on":"")+'" data-pam="h">Atak ısı haritası</button></div>';
+var h='<div class="row"><button class="rb2'+(md==="p"?" on":"")+'" data-pam="p">Oyuncu</button><button class="rb2'+(md==="s"?" on":"")+'" data-pam="s">Skill detay tablosu</button><button class="rb2'+(md==="c"?" on":"")+'" data-pam="c">İki oyuncu kıyasla</button><button class="rb2'+(md==="t"?" on":"")+'" data-pam="t">Takım kıyasla</button><button class="rb2'+(md==="l"?" on":"")+'" data-pam="l">Tüm takımlar</button><button class="rb2'+(md==="h"?" on":"")+'" data-pam="h">Atak ısı haritası</button></div>';
 if(md==="l"){el.innerHTML=h+paLeague();return;}
 if(md==="h"){el.innerHTML=h+paHeat();return;}
-h+='<div class="pasel">'+paSideH("a",md==="p"?"Seçim":(team?"Takım A":"Oyuncu A"),PACA,team,false)+(md!=="p"?paSideH("b",team?"Takım B":"Oyuncu B",PACB,team,team):'')+'</div>';
+h+='<div class="pasel">'+paSideH("a",md==="p"?"Seçim":md==="s"?"Takım":(team?"Takım A":"Oyuncu A"),PACA,team,false)+(md!=="p"&&md!=="s"?paSideH("b",team?"Takım B":"Oyuncu B",PACB,team,team):'')+'</div>';
 var TA=I.teams[PA.a.t],its=I.items.filter(function(x){return TA.ids[x.id]!==undefined;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;});
-var hh=paH2H(),canH=team&&PA.b.t&&PA.b.t!==PA.a.t;
+var hh=paH2H(),canH=md==="t"&&PA.b.t&&PA.b.t!==PA.a.t;
 if(hh)h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar: sadece aralarındaki '+Object.keys(hh).length+' maç</span></div>';
 else h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar ('+esc(TA.name)+')</span><button class="rb2'+(!rvOn(PA.ms)?" on":"")+'" data-pams="ALL">Tümü</button>'+its.map(function(x){var ti=TA.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(PA.ms[x.id]?" on":"")+'" data-pams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Skill fazı</span>'+[["","Tümü"],["SO","Sideout"],["BP","Break point"]].map(function(q){return '<button class="rb2'+(PA.ph===q[0]?" on":"")+'" data-paph="'+q[0]+'">'+q[1]+'</button>';}).join("")+(canH?'<button class="rb2'+(PA.h2h?" on":"")+'" data-pah2h="1" style="margin-left:12px">Sadece aralarındaki maçlar</button>':'')+'</div>';
+if(md==="s"){el.innerHTML=h+paTable(paSel(PA.a,true),TA);return;}
 var sa=paSel(PA.a,team),sb=md==="p"?null:paSel(PA.b,team),oa=paAgg(sa),ob=sb?paAgg(sb):null,la=paLabel(PA.a,team),lb=sb?paLabel(PA.b,team):"";
 function paPh(sel){return {k:sel.k,no:sel.no,ids:sel.ids,ph:PA.ph};}
 var fa=PA.ph?paAgg(paPh(sa)):oa,fb=sb?(PA.ph?paAgg(paPh(sb)):ob):null,pht=PA.ph==="SO"?" · sideout fazı":PA.ph==="BP"?" · break point fazı":"";
@@ -3913,6 +3944,8 @@ if((a=b.getAttribute("data-hmc"))){if(a==="ALL")PA.hm.cb={};else if(PA.hm.cb[a])
 if((a=b.getAttribute("data-hme"))){if(a==="ALL")PA.hm.ev={};else if(PA.hm.ev[a])delete PA.hm.ev[a];else PA.hm.ev[a]=1;paRender();return;}
 if((a=b.getAttribute("data-hmsp"))!==null){PA.hm.sp=a;paRender();return;}
 if(b.getAttribute("data-hmdir")){PA.hm.dir=!PA.hm.dir;paRender();return;}
+if((a=b.getAttribute("data-pasort"))){if(PA.sort&&PA.sort.k===a)PA.sort.d=-PA.sort.d;else PA.sort={k:a,d:-1};paRender();return;}
+if(b.id==="pacsv"&&PA._csv){download("skill-detay-"+String((paIndex().teams[PA.a.t]||{}).name||"takim").replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+/g,"-")+".csv",PA._csv(),"text/csv;charset=utf-8");return;}
 if((a=b.getAttribute("data-paph"))!==null){PA.ph=a;paRender();return;}
 if(b.getAttribute("data-pah2h")){PA.h2h=!PA.h2h;paRender();return;}
 if((a=b.getAttribute("data-pams"))){if(a==="ALL")PA.ms={};else{if(PA.ms[a])delete PA.ms[a];else PA.ms[a]=1;}paRender();return;}
