@@ -11,6 +11,154 @@
 <style>[hidden]{display:none!important}body{margin:0}</style>
 </head>
 <body>
+<style>
+/* ---- Giriş ekranı ---- */
+#login{position:fixed;inset:0;z-index:1000;display:grid;grid-template-columns:1.15fr .85fr;background:#0e1720;color:#e6eef5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}
+#login[hidden]{display:none}
+#login *{box-sizing:border-box}
+#login .lg-wall{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+#login .lg-grid{position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:18px;padding:30px;opacity:.62;filter:blur(.6px);animation:lgDrift 40s linear infinite alternate}
+@keyframes lgDrift{from{transform:rotate(-4deg) scale(1.12) translateY(0)}to{transform:rotate(-4deg) scale(1.12) translateY(-120px)}}
+#login .lg-w{background:#16222e;border:1px solid #2e4558;border-radius:16px;padding:14px;overflow:hidden}
+#login .lg-w h4{margin:0 0 10px;font-size:12px;color:#93aabd;letter-spacing:.06em}
+#login .lg-bars{display:flex;align-items:flex-end;gap:8px;height:150px}
+#login .lg-bars i{flex:1;background:linear-gradient(180deg,#a6dcf6,#6cbcf0);border-radius:6px 6px 0 0;animation:lgGrow 4s ease-in-out infinite}
+@keyframes lgGrow{0%,100%{height:30%}50%{height:90%}}
+#login .lg-big{font-size:56px;font-weight:900;color:#a6dcf6}
+#login .lg-vign{position:fixed;inset:0;background:radial-gradient(760px 560px at 30% 55%,rgba(14,23,32,.25),rgba(14,23,32,.82)),linear-gradient(90deg,rgba(14,23,32,.1),rgba(14,23,32,.45))}
+#login .lg-left{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:60px 48px 40px}
+#login .lg-brand{display:flex;align-items:center;gap:14px}
+#login .lg-brand svg{width:56px;height:56px;flex:none}
+#login .lg-brand b{display:block;font-size:30px;letter-spacing:.22em;font-weight:800;line-height:1}
+#login .lg-brand span{display:block;font-size:11px;letter-spacing:.5em;color:#a6dcf6;margin-top:6px}
+#login h1{font-size:clamp(26px,2.8vw,40px);margin:26px 0 10px;line-height:1.15;color:#e6eef5;letter-spacing:0}
+#login h1 em{font-style:normal;color:#a6dcf6}
+#login .lg-left p{color:#93aabd;max-width:520px;margin:0 0 22px;font-size:15px}
+#login .lg-court{position:relative;width:min(560px,100%);aspect-ratio:1.55/1}
+#login .lg-court>svg{width:100%;height:100%;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+#login .lg-tile{position:absolute;background:rgba(14,23,32,.9);border:1px solid #2e4558;border-radius:12px;padding:8px 12px;font-size:12px;color:#93aabd;box-shadow:0 10px 24px -12px rgba(0,0,0,.8);animation:lgPop 6s infinite}
+#login .lg-tile b{display:block;font-size:20px;color:#e6eef5}
+#login .lg-t1{top:6%;right:-2%}#login .lg-t2{bottom:8%;left:-3%;animation-delay:-2s}#login .lg-t3{top:42%;right:-6%;animation-delay:-4s}
+@keyframes lgPop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#login .lg-arrow{stroke-dasharray:400;stroke-dashoffset:400;animation:lgDraw 5.4s ease-in-out infinite}
+@keyframes lgDraw{0%{stroke-dashoffset:400;opacity:0}8%{opacity:1}40%{stroke-dashoffset:0;opacity:1}80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+#login .lg-heat{animation:lgPulse 3.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes lgPulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+#login .lg-right{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding:60px 32px 40px}
+#login .lg-card{width:min(400px,100%);background:rgba(22,34,46,.86);border:1px solid #2e4558;border-radius:22px;padding:28px 26px;box-shadow:0 30px 80px -24px rgba(0,0,0,.8);backdrop-filter:blur(14px)}
+#login .lg-card h2{margin:0 0 4px;font-size:22px;color:#e6eef5;letter-spacing:0;text-transform:none}
+#login .lg-sub{margin:0 0 20px;color:#93aabd;font-size:14px}
+#login .lg-f{margin-bottom:14px}
+#login .lg-f label{display:block;font-size:12px;font-weight:700;color:#93aabd;margin-bottom:6px;letter-spacing:.04em}
+#login .lg-in{position:relative}
+#login input[type=email],#login input[type=password],#login input[type=text]{width:100%;font:inherit;font-size:15px;color:#e6eef5;background:#0e1720;border:1px solid #2e4558;border-radius:12px;padding:12px 14px;outline:none;min-width:0}
+#login input:focus{border-color:#6cbcf0;box-shadow:0 0 0 3px rgba(108,188,240,.18)}
+#login .lg-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:#93aabd;cursor:pointer;font-size:12px;font-weight:700;padding:6px;min-height:0}
+#login .lg-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 18px;color:#93aabd}
+#login .lg-row label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#login a{color:#6cbcf0;text-decoration:none;font-weight:600;cursor:pointer}
+#login .lg-go{width:100%;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:13px;cursor:pointer;color:#0b141c;background:linear-gradient(90deg,#a6dcf6,#6cbcf0);box-shadow:0 12px 26px -12px rgba(108,188,240,.8);min-height:0}
+#login .lg-go:disabled{opacity:.6;cursor:wait}
+#login .lg-foot{margin-top:18px;font-size:12.5px;color:#93aabd;text-align:center;line-height:1.6}
+#login .lg-msg{font-size:13px;margin:-4px 0 14px;min-height:0}
+#login .lg-msg.err{color:#ff8479}#login .lg-msg.ok{color:#4fd68a}
+#login .lg-role{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:rgba(166,220,246,.12);color:#a6dcf6;margin-bottom:12px}
+@media (max-width:900px){#login{grid-template-columns:1fr}#login .lg-left{padding:40px 20px 0;align-items:center;text-align:center}#login .lg-left p{display:none}#login .lg-court{width:min(420px,100%)}#login .lg-right{padding:20px 16px 40px}#login .lg-grid{grid-template-columns:repeat(2,1fr)}#login .lg-tile{display:none}}
+@media (prefers-reduced-motion:reduce){#login *{animation:none!important}}
+</style>
+<div id="login" role="dialog" aria-modal="true" aria-label="SAHA giriş">
+<div class="lg-wall" aria-hidden="true"><div class="lg-grid">
+<div class="lg-w"><h4>SIDEOUT %</h4><div class="lg-big">%63</div></div>
+<div class="lg-w"><h4>ATAK DAĞILIMI</h4><div class="lg-bars"><i></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-1.2s"></i><i style="animation-delay:-1.8s"></i><i style="animation-delay:-2.4s"></i></div></div>
+<div class="lg-w"><h4>ZONE CHART</h4><svg viewBox="0 0 160 160" width="100%" height="160"><g fill="#2A4F8C"><rect x="2" y="2" width="50" height="50" rx="6" fill="#3a7bd5"/><rect x="55" y="2" width="50" height="50" rx="6" opacity=".6"/><rect x="108" y="2" width="50" height="50" rx="6" opacity=".8"/><rect x="2" y="55" width="50" height="50" rx="6" opacity=".2"/><rect x="55" y="55" width="50" height="50" rx="6" opacity=".35"/><rect x="108" y="55" width="50" height="50" rx="6" opacity=".3"/></g><g fill="#fff" font-size="16" font-weight="800" text-anchor="middle" font-family="system-ui"><text x="27" y="33">64</text><text x="80" y="33">13</text><text x="133" y="33">20</text></g></svg></div>
+<div class="lg-w"><h4>BREAK POINT %</h4><div class="lg-big">%46</div></div>
+<div class="lg-w"><h4>ISI HARİTASI</h4><svg viewBox="0 0 160 160" width="100%" height="160"><rect width="160" height="160" fill="#fff" rx="8"/><circle class="lg-heat" cx="50" cy="60" r="34" fill="url(#lgHg)"/><circle class="lg-heat" cx="115" cy="115" r="28" fill="url(#lgHg)" style="animation-delay:-1.5s"/></svg></div>
+<div class="lg-w"><h4>PROFİL</h4><svg viewBox="0 0 160 160" width="100%" height="160"><polygon points="80,10 145,50 130,130 30,130 15,50" fill="none" stroke="#2e4558"/><polygon class="lg-heat" points="80,30 130,55 112,118 45,120 30,60" fill="rgba(108,188,240,.35)" stroke="#6cbcf0" stroke-width="2"/></svg></div>
+<div class="lg-w"><h4>SET BAŞINA SAYI</h4><div class="lg-bars"><i style="animation-delay:-1s"></i><i style="animation-delay:-2s"></i><i style="animation-delay:-3s"></i></div></div>
+<div class="lg-w"><h4>KARŞILAMA POZ.</h4><div class="lg-big">%57</div></div>
+</div><div class="lg-vign"></div></div>
+<div class="lg-left">
+<div class="lg-brand"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#a6dcf6"/><circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/><circle cx="60" cy="60" r="47" fill="#0b141c"/><g fill="none" stroke="#a6dcf6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36H96" stroke-width="4.4"/><path d="M33 38V90H87V38"/><path d="M33 58H87"/></g><path d="M52 62V86L74 74Z" fill="#fff"/></svg><div><b>SAHA</b><span>ANALİZ</span></div></div>
+<h1>Her atak, her rotasyon,<br><em>sahanın üstünde.</em></h1>
+<p>Scout verinden zone chart, ısı haritası, rotasyon detayı ve oyuncu videosu.</p>
+<div class="lg-court"><svg viewBox="0 0 620 400" aria-hidden="true">
+<defs><radialGradient id="lgHg"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".35" stop-color="#ffcf4a"/><stop offset=".7" stop-color="#4fd68a" stop-opacity=".7"/><stop offset="1" stop-color="#4fd68a" stop-opacity="0"/></radialGradient><marker id="lgAh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="10" y="10" width="600" height="380" rx="14" fill="#16222e"/><rect x="40" y="40" width="540" height="320" fill="#1c2c3a" stroke="#a6dcf6" stroke-width="3"/>
+<line x1="310" y1="28" x2="310" y2="372" stroke="#e6eef5" stroke-width="6"/><line x1="220" y1="40" x2="220" y2="360" stroke="#a6dcf6" stroke-width="2" opacity=".6"/><line x1="400" y1="40" x2="400" y2="360" stroke="#a6dcf6" stroke-width="2" opacity=".6"/>
+<g opacity=".35" fill="#93aabd" font-size="18" font-weight="700" font-family="system-ui" text-anchor="middle"><text x="265" y="205">3</text><text x="130" y="90">5</text><text x="130" y="205">6</text><text x="130" y="320">1</text></g>
+<circle class="lg-heat" cx="510" cy="90" r="46" fill="url(#lgHg)"/><circle class="lg-heat" cx="470" cy="300" r="38" fill="url(#lgHg)" style="animation-delay:-1.2s"/><circle class="lg-heat" cx="545" cy="215" r="30" fill="url(#lgHg)" style="animation-delay:-2.4s"/>
+<path class="lg-arrow" d="M290 80 Q420 40 505 92" stroke="#4fd68a" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#lgAh)"/>
+<path class="lg-arrow" d="M290 320 Q400 330 468 298" stroke="#6cbcf0" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#lgAh)" style="animation-delay:-1.8s"/>
+<path class="lg-arrow" d="M285 200 Q430 160 540 214" stroke="#ffcf4a" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#lgAh)" style="animation-delay:-3.6s"/>
+<rect x="232" y="54" width="62" height="30" rx="8" fill="#2A4F8C"/><text x="263" y="75" text-anchor="middle" font="800 15px system-ui" font-weight="800" font-size="15" fill="#fff" font-family="system-ui">%64</text>
+<rect x="232" y="290" width="62" height="30" rx="8" fill="#2A4F8C" opacity=".75"/><text x="263" y="311" text-anchor="middle" font-weight="800" font-size="15" fill="#fff" font-family="system-ui">%20</text>
+</svg>
+<div class="lg-tile lg-t1">Sideout <b>%63,4</b></div><div class="lg-tile lg-t2">Break point <b>%46,2</b></div><div class="lg-tile lg-t3">Atak verimi <b>%28,9</b></div>
+</div></div>
+<div class="lg-right"><form class="lg-card" id="lgForm" novalidate>
+<div data-lgv="login">
+<h2>Giriş yap</h2><p class="lg-sub">Analizlere erişmek için hesabınla giriş yap.</p>
+<div class="lg-f"><label for="lgEmail">E-POSTA</label><div class="lg-in"><input type="email" id="lgEmail" placeholder="ornek@mail.com" autocomplete="username"></div></div>
+<div class="lg-f"><label for="lgPw">ŞİFRE</label><div class="lg-in"><input type="password" id="lgPw" placeholder="••••••••" autocomplete="current-password"><button class="lg-eye" type="button" data-lgeye>GÖSTER</button></div></div>
+<div class="lg-row"><label><input type="checkbox" id="lgRem" checked> Beni hatırla</label><a data-lggo="forgot">Şifremi unuttum</a></div>
+<div class="lg-msg" id="lgMsg"></div>
+<button class="lg-go" type="submit" id="lgGo">Giriş yap</button>
+<div class="lg-foot">Davet bağlantısıyla mı geldin? <a data-lggo="setpw">Şifreni belirle</a><br>Hesabın yoksa yöneticinden davet iste.</div>
+</div>
+<div data-lgv="forgot" hidden>
+<h2>Şifremi unuttum</h2><p class="lg-sub">E-posta adresini yaz, şifre yenileme bağlantısı gönderelim.</p>
+<div class="lg-f"><label for="lgFEmail">E-POSTA</label><div class="lg-in"><input type="email" id="lgFEmail" placeholder="ornek@mail.com"></div></div>
+<div class="lg-msg" id="lgFMsg"></div>
+<button class="lg-go" type="button" id="lgSend">Bağlantı gönder</button>
+<div class="lg-foot"><a data-lggo="login">← Girişe dön</a></div>
+</div>
+<div data-lgv="setpw" hidden>
+<span class="lg-role">DAVET</span>
+<h2>Şifreni belirle</h2><p class="lg-sub">Yönetici seni SAHA'ya davet etti. Analizleri görüntüleyebilirsin, değişiklik yapamazsın.</p>
+<div class="lg-f"><label for="lgP1">YENİ ŞİFRE</label><div class="lg-in"><input type="password" id="lgP1" placeholder="En az 8 karakter" autocomplete="new-password"></div></div>
+<div class="lg-f"><label for="lgP2">ŞİFRE TEKRAR</label><div class="lg-in"><input type="password" id="lgP2" autocomplete="new-password"></div></div>
+<div class="lg-msg" id="lgSMsg"></div>
+<button class="lg-go" type="button" id="lgSet">Kaydet ve giriş yap</button>
+<div class="lg-foot"><a data-lggo="login">← Girişe dön</a></div>
+</div>
+</form></div>
+</div>
+<script>
+/* ---- Giriş ekranı ----
+   ŞU AN: Giriş kontrolü yok; "Giriş yap" e-posta ve şifreye bakmadan uygulamayı açar.
+   SUPABASE'E BAĞLARKEN yalnızca aşağıdaki SAHA_AUTH içindeki üç işlevin içi doldurulacak
+   (signIn -> sb.auth.signInWithPassword, reset -> sb.auth.resetPasswordForEmail, setPassword -> sb.auth.updateUser).
+   Her biri {ok:true} ya da {ok:false,msg:"..."} döndüren bir Promise vermeli. */
+var SAHA_AUTH={
+  live:false, /* Supabase bağlanınca true yapılacak */
+  signIn:function(email,pw){return Promise.resolve({ok:true});},
+  reset:function(email){return Promise.resolve({ok:false,msg:"Şifre yenileme henüz bağlı değil; sistem kurulunca e-postana bağlantı gelecek."});},
+  setPassword:function(pw){return Promise.resolve({ok:false,msg:"Davet sistemi henüz bağlı değil."});}
+};
+(function(){
+var L=document.getElementById("login"),F=document.getElementById("lgForm");
+function $l(id){return document.getElementById(id);}
+try{var em=localStorage.getItem("saha-login-email");if(em)$l("lgEmail").value=em;}catch(x){}
+function view(v){L.querySelectorAll("[data-lgv]").forEach(function(x){x.hidden=x.getAttribute("data-lgv")!==v;});}
+function msg(id,t,ok){var e=$l(id);e.textContent=t||"";e.className="lg-msg"+(t?(ok?" ok":" err"):"");}
+function enter(){try{sessionStorage.setItem("saha-in","1");}catch(x){}L.hidden=true;document.documentElement.style.overflow="";}
+try{if(sessionStorage.getItem("saha-in")==="1"){L.hidden=true;}}catch(x){}
+if(!L.hidden){document.documentElement.style.overflow="hidden";setTimeout(function(){($l("lgEmail").value?$l("lgPw"):$l("lgEmail")).focus();},50);}
+L.addEventListener("click",function(e){var g=e.target.closest("[data-lggo]");if(g){view(g.getAttribute("data-lggo"));return;}
+  if(e.target.hasAttribute("data-lgeye")){var i=$l("lgPw");i.type=i.type==="password"?"text":"password";e.target.textContent=i.type==="password"?"GÖSTER":"GİZLE";}});
+F.addEventListener("submit",function(e){e.preventDefault();var em=$l("lgEmail").value.trim(),pw=$l("lgPw").value;
+  if(SAHA_AUTH.live&&(!em||!pw)){msg("lgMsg","E-posta ve şifreyi yaz.");return;}
+  $l("lgGo").disabled=true;msg("lgMsg","");
+  SAHA_AUTH.signIn(em,pw).then(function(r){$l("lgGo").disabled=false;if(!r||!r.ok){msg("lgMsg",(r&&r.msg)||"Giriş yapılamadı.");return;}
+    try{if($l("lgRem").checked&&em)localStorage.setItem("saha-login-email",em);else localStorage.removeItem("saha-login-email");}catch(x){}
+    $l("lgPw").value="";enter();},function(){$l("lgGo").disabled=false;msg("lgMsg","Giriş yapılamadı.");});});
+$l("lgSend").addEventListener("click",function(){var em=$l("lgFEmail").value.trim();if(!em){msg("lgFMsg","E-posta adresini yaz.");return;}
+  SAHA_AUTH.reset(em).then(function(r){msg("lgFMsg",r.ok?"Bağlantı gönderildi. E-postanı kontrol et.":(r.msg||"Gönderilemedi."),r.ok);});});
+$l("lgSet").addEventListener("click",function(){var a=$l("lgP1").value,b=$l("lgP2").value;if(a.length<8){msg("lgSMsg","Şifre en az 8 karakter olmalı.");return;}if(a!==b){msg("lgSMsg","Şifreler aynı değil.");return;}
+  SAHA_AUTH.setPassword(a).then(function(r){if(r.ok){enter();}else msg("lgSMsg",r.msg||"Kaydedilemedi.");});});
+window.sahaLogout=function(){try{sessionStorage.removeItem("saha-in");}catch(x){}location.reload();};
+})();
+</script>
 <title>SAHA</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg class=%22lb2%22 viewBox=%220 0 120 120%22 aria-hidden=%22true%22%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2256%22 fill=%22%23a6dcf6%22/%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2256%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22/%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2247%22 fill=%22%230b141c%22/%3E%3Cg fill=%22none%22 stroke=%22%23a6dcf6%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M24 36H96%22 stroke-width=%224.4%22/%3E%3Cpath d=%22M33 38V90H87V38%22/%3E%3Cpath d=%22M33 58H87%22/%3E%3C/g%3E%3Cpath d=%22M52 62V86L74 74Z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <style>
@@ -398,7 +546,7 @@ main{max-width:none!important}
 <header>
 <span class="logo" aria-label="SAHA"><svg class="lb2" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#a6dcf6"/><circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/><circle cx="60" cy="60" r="47" fill="#0b141c"/><g fill="none" stroke="#a6dcf6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36H96" stroke-width="4.4"/><path d="M33 38V90H87V38"/><path d="M33 58H87"/></g><path d="M52 62V86L74 74Z" fill="#fff"/></svg><span class="lw"><b>SAHA</b><i>ANALİZ</i></span></span>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Uygulama sekmeleri"></nav>
-<span class="lbl" id="cst" style="margin-left:auto"></span>
+<span class="lbl" id="cst" style="margin-left:auto"></span><button type="button" onclick="sahaLogout()" title="Çıkış yap" style="margin-left:8px">Çıkış</button>
 </header>
 <div id="tab-home" role="tabpanel" aria-label="Ana sayfa">
 <div class="hm">
