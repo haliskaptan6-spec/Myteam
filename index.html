@@ -3587,17 +3587,22 @@ HML={};Object.keys(lab).forEach(function(k){HML[k]=Object.keys(lab[k]).sort().jo
 var P=hmPts(out);out.forEach(function(a,i){a.p=P[i];
 if(a.p&&a.p.b&&!a.p.c){var w=/[A-D]/.test(a.sb)?24:52,fx=Math.sin((i+1)*12.9898)*43758.5453,fy=Math.sin((i+1)*78.233)*43758.5453;a.p.b=[Math.min(514,Math.max(166,a.p.b[0]+((fx-Math.floor(fx))*2-1)*w)),Math.min(794,Math.max(446,a.p.b[1]+((fy-Math.floor(fy))*2-1)*w))];}});
 return out;}
-var HMC=["#3b7ddd","#37c04a","#f2d41f","#e3201b"],HMT=[12,38,62,84]; /* 4 kademe: mavi, yeşil, sarı, kırmızı; en çok atak yapılan yer her zaman kırmızı */
-/* Yoğunluk ızgarada hesaplanır ve haritadaki en yoğun noktaya göre 0-1'e ölçeklenir; süzgeç (hmblur) bu değeri 4 renge böler. */
+var HMC=["#2b6fd6","#37c04a","#f2e01f","#f7941d","#e3201b"]; /* az -> çok: mavi, yeşil, sarı, turuncu, kırmızı; en çok atak yapılan yer her haritada kırmızı */
+/* Her atak, düştüğü yerde küçük yumuşak bir leke bırakır. Yoğunluk ızgarada toplanır, haritanın en yoğun noktasına göre 0-1'e ölçeklenir
+   ve renge çevrilip saha üzerine resim olarak konur (tarayıcı resmi büyütürken kenarları yumuşatır). */
+var HMS=[[0,43,111,214,0],[.07,43,111,214,.55],[.25,52,170,120,.85],[.42,60,196,74,.95],[.62,242,224,31,1],[.8,247,148,29,1],[1,227,32,27,1]];
 function hmHeat(L){
 var loc=L.filter(function(a){return a.p&&a.p.b;});if(!loc.length)return "";
-var X0=120,Y0=420,CW=6,NX=74,NY=70,G=new Float32Array(NX*NY),sg=21,k=1/(2*sg*sg),R=Math.ceil(sg*3/CW),mx=0,i;
+var X0=120,Y0=420,CW=4,NX=110,NY=103,G=new Float32Array(NX*NY),sg=13,k=1/(2*sg*sg),R=Math.ceil(sg*3/CW),mx=0,i;
 loc.forEach(function(a){var cx=Math.floor((a.p.b[0]-X0)/CW),cy=Math.floor((a.p.b[1]-Y0)/CW);
   for(var yy=Math.max(0,cy-R);yy<=Math.min(NY-1,cy+R);yy++){var dy=Y0+yy*CW+CW/2-a.p.b[1];for(var xx=Math.max(0,cx-R);xx<=Math.min(NX-1,cx+R);xx++){var dx=X0+xx*CW+CW/2-a.p.b[0];G[yy*NX+xx]+=Math.exp(-(dx*dx+dy*dy)*k);}}});
 for(i=0;i<G.length;i++)if(G[i]>mx)mx=G[i];
-var h='<g filter="url(#hmblur)">';
-for(i=0;i<G.length;i++){var t=G[i]/mx;if(t<.1)continue;h+='<rect x="'+(X0+(i%NX)*CW)+'" y="'+(Y0+Math.floor(i/NX)*CW)+'" width="'+(CW+.5)+'" height="'+(CW+.5)+'" fill-opacity="'+t.toFixed(3)+'"/>';}
-return h+'</g>';}
+mx=Math.max(mx,1.9); /* tek başına kalan bir atak kırmızı görünmesin: kırmızı için en az iki atağın üst üste gelmesi gerekir */
+var c=document.createElement("canvas");c.width=NX;c.height=NY;var g=c.getContext("2d"),im=g.createImageData(NX,NY),d=im.data;
+for(i=0;i<G.length;i++){var t=Math.pow(G[i]/mx,.8);if(t<.035)continue;var j=1;while(j<HMS.length-1&&t>HMS[j][0])j++;var A=HMS[j-1],B=HMS[j],u=(t-A[0])/(B[0]-A[0]);
+  d[i*4]=A[1]+(B[1]-A[1])*u;d[i*4+1]=A[2]+(B[2]-A[2])*u;d[i*4+2]=A[3]+(B[3]-A[3])*u;d[i*4+3]=255*(A[4]+(B[4]-A[4])*u);}
+g.putImageData(im,0,0);
+return '<image x="'+X0+'" y="'+Y0+'" width="'+(NX*CW)+'" height="'+(NY*CW)+'" preserveAspectRatio="none" href="'+c.toDataURL("image/png")+'"/>';}
 function hmDefs(){return '<defs><filter id="hmblur" filterUnits="userSpaceOnUse" x="110" y="410" width="460" height="440" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.5"/><feColorMatrix type="matrix" values="0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.890 0.890 0.890 0.890 0.890 0.890 0.890 0.890"/><feFuncG type="discrete" tableValues="0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.125 0.125 0.125 0.125 0.125 0.125 0.125 0.125"/><feFuncB type="discrete" tableValues="0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.106 0.106 0.106 0.106 0.106 0.106 0.106 0.106"/><feFuncA type="discrete" tableValues="0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"/></feComponentTransfer></filter><radialGradient id="hmg"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="0.45" stop-color="#000" stop-opacity="0.7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';}
 function hmCourt(L,dir,lab){return '<svg viewBox="'+(dir?"120 50 440 780":"120 424 440 406")+'" role="img" aria-label="'+esc(lab)+' atak ısı haritası">'+hmCourtIn(L,dir,"#9fc0d6","var(--text)")+'</svg>';}
 function hmCourtIn(L,dir,cl,ct){
@@ -3647,7 +3652,7 @@ else{var m={};L.forEach(function(a){var k=H.sp==="cb"&&multi?a.no+"|"+a.cb:a[H.s
 var gsAll=gs.slice(0,80),more=gs.length>16?gs.length-16:0;gs=gs.slice(0,16);
 var dts=its.map(function(x){return x.dt;}).filter(Boolean).sort();
 PA._hm={gs:gsAll,multi:multi,pn:pn,who:who,team:TA.name,meta:its.length+" maç"+(dts.length?" ("+dts[0].split("-").reverse().join(".")+(dts.length>1?" – "+dts[dts.length-1].split("-").reverse().join("."):"")+")":"")+(rvOn(H.ev)?" · sonuç "+Object.keys(H.ev).join(" "):"")+(H.osp==="F"?" · rakip pasör önde":H.osp==="B"?" · rakip pasör arkada":"")};
-h+='<div class="paleg" style="margin-top:10px"><span>Atak yoğunluğu: az '+HMC.map(function(c){return '<i style="background:'+c+';margin-right:2px;border-radius:2px"></i>';}).join("")+' çok (kırmızı: en çok vurulan bölge)</span>'+(H.dir?RVE.map(function(e){return '<span><i style="background:'+RC[e]+'"></i>'+e+'</span>';}).join(""):'')+'</div>';
+h+='<div class="paleg" style="margin-top:10px"><span>Atak yoğunluğu: az <i style="width:110px;background:linear-gradient(90deg,'+HMC.join(",")+')"></i> çok (kırmızı: en çok vurulan bölge)</span>'+(H.dir?RVE.map(function(e){return '<span><i style="background:'+RC[e]+'"></i>'+e+'</span>';}).join(""):'')+'</div>';
 h+='<div class="pag" style="grid-template-columns:repeat(auto-fill,minmax('+(gs.length>1?210:260)+'px,'+(gs.length>1?"1fr":"380px")+'))">'+gs.map(function(g){return hmCard(g.L,g.lab,H.dir);}).join("")+'</div>';
 var nc=L.filter(function(a){return a.p&&a.p.c;}).length,nz=L.filter(function(a){return a.p&&a.p.b&&!a.p.c;}).length,old=its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length;
 h+='<p class="lbl" style="margin-top:10px;font-size:12px">'+(more?'Ekranda ilk 16 harita gösteriliyor, '+more+' tanesi gizlendi; rapora hepsi girer (en fazla 80). ':'')+'Konum: '+nc+' atak scouttaki koordinattan, '+nz+' atak bölge ve alt bölge numarasından (koordinat girilmemiş ataklar, scouttaki bölgenin ya da alt bölgenin içine dağıtılarak konur; tam yeri bilinmez).'+(old?' '+old+' maçın scout dosyası bu cihazda saklı değil; o maçlarda yalnızca bölge numarası kullanıldı. SCOUTLAR bölümünden dosyayı yeniden yüklersen koordinatlar da gelir.':'')+'</p>';
