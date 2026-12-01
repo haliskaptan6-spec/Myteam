@@ -3628,7 +3628,7 @@ if(!H.nos)H.nos={};Object.keys(H.nos).forEach(function(k){if(!byNo[k])delete H.n
 function pn(no){var q=TA.pl[no];return no+" "+((q&&q.name)||"");}
 h+='<div class="pasel"><div class="qbox"><b>Seçim</b><div class="row"><label class="lbl" for="paat">Takım</label><select id="paat">'+paTeams().map(function(T){return '<option value="'+esc(T.k)+'"'+(T.k===PA.a.t?" selected":"")+'>'+esc(T.name)+' ('+Object.keys(T.ids).length+' maç)</option>';}).join("")+'</select></div>';
 h+='<p class="lbl" style="margin:8px 0 0">'+(NS.length?NS.length+' oyuncu seçili':'Tüm oyuncular')+' · oyuncuları aşağıdan seç (birden fazla seçebilirsin)</p></div>'
-+'<div class="qbox" style="border-color:var(--accent)"><b>Rapor al</b><p class="lbl" style="margin:0 0 8px">Aşağıda seçtiğin oyuncu, kod, sonuç ve rakip pasör ayarıyla görünen haritaları dışarı alır.</p><div class="row"><button id="hmdoc" style="font-weight:700">Word raporu indir (.docx)</button><button id="hmpng">Resim olarak indir (.png)</button></div><p class="lbl" id="hmrmsg" role="status" style="margin:6px 0 0"></p></div></div>';
++'<div class="qbox" style="border-color:var(--accent)"><b>Rapor al</b><p class="lbl" style="margin:0 0 8px">Aşağıda seçtiğin oyuncu, kod, sonuç ve rakip pasör ayarıyla görünen haritaları dışarı alır.</p><div class="row"><button id="hmbulk" style="font-weight:800;border-color:var(--accent);color:var(--accent)">Toplu rapor (oyuncu ve kod seç)</button><button id="hmdoc" style="font-weight:700">Word raporu indir (.docx)</button><button id="hmpng">Resim olarak indir (.png)</button></div><p class="lbl" id="hmrmsg" role="status" style="margin:6px 0 0"></p></div></div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar ('+esc(TA.name)+')</span><button class="rb2'+(!rvOn(PA.ms)?" on":"")+'" data-pams="ALL">Tümü</button>'+all.map(function(x){var ti=TA.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(PA.ms[x.id]?" on":"")+'" data-pams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Oyuncular</span><button class="rb2'+(!NS.length?" on":"")+'" data-hmno="ALL">Tümü</button>'+Object.keys(byNo).sort(function(a,b){return +a-+b;}).map(function(no){return '<button class="rb2'+(H.nos[no]?" on":"")+'" data-hmno="'+esc(no)+'">'+esc(pn(no))+' <small>'+byNo[no]+'</small></button>';}).join("")+'</div>';
 var L1=L0.filter(function(a){return !NS.length||H.nos[a.no];}),cc={};L1.forEach(function(a){cc[a.cb]=(cc[a.cb]||0)+1;});
@@ -3637,6 +3637,7 @@ Object.keys(H.cb).forEach(function(k){if(!cc[k])delete H.cb[k];});
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Atak kodu</span><button class="rb2'+(!rvOn(H.cb)?" on":"")+'" data-hmc="ALL">Tümü</button>'+codes.map(function(k){return '<button class="rb2'+(H.cb[k]?" on":"")+'" data-hmc="'+esc(k)+'">'+esc(hmL(k))+' <small>'+cc[k]+'</small></button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Sonuç</span><button class="rb2'+(!rvOn(H.ev)?" on":"")+'" data-hme="ALL">Tümü</button>'+RVE.map(function(e){return '<button class="rb2'+(H.ev[e]?" on":"")+'" data-hme="'+e+'"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+RC[e]+';margin-right:5px"></i>'+e+'</button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Haritalar</span>'+[["","Tek harita"],["cb","Kod başına ayrı"],["no","Oyuncu başına ayrı"]].map(function(q){return '<button class="rb2'+(H.sp===q[0]?" on":"")+'" data-hmsp="'+q[0]+'">'+q[1]+'</button>';}).join("")+'<button class="rb2'+(H.dir?" on":"")+'" data-hmdir="1" style="margin-left:12px">Yönleri çiz</button></div>';
+PA._hmCtx={L0:L0,pn:pn,team:TA.name,its:its,ev:H.ev,osp:H.osp};
 var OF=function(a){return a.orot===2||a.orot===3||a.orot===4;},OB=function(a){return a.orot===1||a.orot===5||a.orot===6;};
 var Lc=L1.filter(function(a){return !rvOn(H.cb)||H.cb[a.cb];}),nF=Lc.filter(OF).length,nB=Lc.filter(OB).length,nU=Lc.length-nF-nB;
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Rakip pasör</span>'+[["","Toplam",Lc.length],["F","Önde (2-3-4)",nF],["B","Arkada (1-6-5)",nB]].map(function(q){return '<button class="rb2'+(H.osp===q[0]?" on":"")+'" data-hmosp="'+q[0]+'">'+q[1]+' <small>'+q[2]+'</small></button>';}).join("")+(nU?'<span class="lbl">'+nU+' atakta rakip pasörün yeri okunamadı</span>':'')+'</div>';
@@ -4239,10 +4240,10 @@ var nt=0;root.addEventListener("input",function(e){if(e.target.id!=="prnote")ret
   nt=setTimeout(function(){var w=$("prpw"),D=prData();if(w&&D)w.innerHTML=prHtml(prModel(D),PRH.url);},300);}); /* yalnızca rapor yenilenir, yazılan alan yerinde kalır */
 })();
 /* ---- HEAT MAPS raporu: görünen haritalar Word ya da PNG olarak ---- */
-function hmReportImgs(cb){var R=PA._hm;if(!R||!R.gs.length){cb(null);return;}var out=[],left=R.gs.length;
+function hmReportImgs(cb,R){R=R||PA._hm;if(!R||!R.gs.length){cb(null);return;}var out=[],left=R.gs.length;
 R.gs.forEach(function(g,i){var n=g.L.length,k=0,e=0;g.L.forEach(function(a){if(a.ev==="#")k++;if(a.ev==="="||a.ev==="/")e++;});
   hmImage(g.L,g.lab.split(" · ")[0],g.lab.split(" · ").slice(1).join(" · "),function(u){out[i]={u:u,lab:g.lab,no:g.no,cb:g.cb,st:n+" atak · sayı %"+rvF(rvPct(k,n))+" · verim %"+rvF(rvPct(k-e,n))};if(--left===0)cb(out);},true);});}
-function hmReport(kind){var R=PA._hm,msg=$("hmrmsg");if(!R||!R.gs.length){if(msg)msg.textContent="Raporlanacak harita yok; önce oyuncu ve kod seç.";return;}
+function hmReport(kind,Rin,msgEl){var R=Rin||PA._hm,msg=msgEl||$("hmrmsg");if(!R||!R.gs.length){if(msg)msg.textContent="Raporlanacak harita yok; önce oyuncu ve kod seç.";return;}
 if(msg)msg.textContent="Hazırlanıyor...";
 var base=("Isi-Haritasi-"+R.who+"-"+R.team).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return {"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"}[c];}).replace(/[^A-Za-z0-9.-]+/g,"_");
 hmReportImgs(function(imgs){if(!imgs){if(msg)msg.textContent="Harita oluşturulamadı.";return;}
@@ -4253,7 +4254,33 @@ hmReportImgs(function(imgs){if(!imgs){if(msg)msg.textContent="Harita oluşturula
   var lastNo=null;imgs.forEach(function(o){if(R.multi&&o.no&&o.no!==lastNo){m.push({t:"h",v:R.pn(o.no)});lastNo=o.no;}
     m.push({t:"h4",v:R.multi&&o.cb?o.lab.split(" · ").slice(1).join(" · "):o.lab},{t:"p",v:o.st,b:true});if(o.u)m.push({t:"img",url:o.u,w:440,h:466});});
   m.push({t:"p",v:"Isı haritası, atakların rakip sahada düştüğü yerin yoğunluğunu gösterir (mavi az, kırmızı çok)."});
-  prDocx(m,null,function(u8){download(base+".docx",new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(msg)msg.textContent=base+".docx indirildi.";});});}
+  prDocx(m,null,function(u8){download(base+".docx",new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(msg)msg.textContent=base+".docx indirildi.";});},R);}
+/* ---- Toplu rapor: her oyuncu için ayrı kod seçimi, tek Word ---- */
+var HB={sel:{}};
+function hbOpen(){var d=$("hbdlg");if(!d){d=document.createElement("dialog");d.id="hbdlg";d.style.cssText="width:min(860px,95vw);max-height:90vh;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);color:var(--text)";document.body.appendChild(d);
+  d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
+    if((a=b.getAttribute("data-hbc"))){var q=a.split("|"),o=HB.sel[q[0]]||(HB.sel[q[0]]={});if(o[q[1]])delete o[q[1]];else o[q[1]]=1;if(!Object.keys(o).length)delete HB.sel[q[0]];hbRender();return;}
+    if((a=b.getAttribute("data-hball"))){var C=PA._hmCtx,cs={};C.L0.forEach(function(x){if(x.no===a)cs[x.cb]=1;});var o2=HB.sel[a];if(o2&&Object.keys(o2).length===Object.keys(cs).length)delete HB.sel[a];else HB.sel[a]=cs;hbRender();return;}
+    if(b.id==="hbclr"){HB.sel={};hbRender();return;}
+    if(b.id==="hbx"){d.close();return;}
+    if(b.id==="hbdoc"||b.id==="hbpng")hbGo(b.id==="hbdoc"?"doc":"png");});}
+hbRender();if(!d.open)d.showModal();}
+function hbF(){var C=PA._hmCtx;return function(a){return (!rvOn(C.ev)||C.ev[a.ev])&&(!C.osp||(C.osp==="F"?(a.orot===2||a.orot===3||a.orot===4):(a.orot===1||a.orot===5||a.orot===6)));};}
+function hbRender(){var d=$("hbdlg"),C=PA._hmCtx;if(!d||!C)return;var f=hbF(),by={};
+C.L0.forEach(function(a){if(!f(a))return;var o=by[a.no]||(by[a.no]={});o[a.cb]=(o[a.cb]||0)+1;});
+var nos=Object.keys(by).sort(function(a,b){return +a-+b;}),nm=0;Object.keys(HB.sel).forEach(function(no){if(!by[no]){delete HB.sel[no];return;}Object.keys(HB.sel[no]).forEach(function(cb){if(!by[no][cb])delete HB.sel[no][cb];else nm++;});});
+var np=Object.keys(HB.sel).filter(function(k){return Object.keys(HB.sel[k]).length;}).length;
+var h='<h3 style="margin:0 0 4px">Toplu rapor: '+esc(C.team)+'</h3><p class="lbl" style="margin:0 0 10px">Her oyuncunun satırında raporlamak istediğin atak kodlarına bas. Oyuncu adına basarsan o oyuncunun bütün kodları seçilir. Sayfadaki maç, sonuç ve rakip pasör seçimi rapora uygulanır.</p>';
+h+='<div style="max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:10px">';
+nos.forEach(function(no){var cs=Object.keys(by[no]).sort(function(a,b){return by[no][b]-by[no][a];}),sel=HB.sel[no]||{},on=Object.keys(sel).length;
+  h+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line)'+(on?';background:var(--accent-bg)':'')+'"><button data-hball="'+esc(no)+'" style="min-width:220px;text-align:left;font-weight:700">'+esc(C.pn(no))+' <small class="lbl">'+cs.reduce(function(t,c){return t+by[no][c];},0)+' atak</small></button>'+cs.map(function(c){return '<button class="rb2'+(sel[c]?" on":"")+'" data-hbc="'+esc(no)+'|'+esc(c)+'">'+esc(hmL(c))+' <small>'+by[no][c]+'</small></button>';}).join("")+'</div>';});
+h+='</div><div class="row" style="margin-top:12px"><b>'+np+' oyuncu · '+nm+' harita</b><button id="hbclr" style="margin-left:auto">Seçimi temizle</button><button id="hbpng"'+(nm?"":" disabled")+'>Resim olarak indir</button><button id="hbdoc" style="font-weight:800"'+(nm?"":" disabled")+'>Word raporu oluştur</button><button id="hbx">Kapat</button></div><p class="lbl" id="hbmsg" style="margin:6px 0 0"></p>';
+var sc=d.querySelector("div[style*='max-height']"),top=sc?sc.scrollTop:0;d.innerHTML=h;var sc2=d.querySelector("div[style*='max-height']");if(sc2)sc2.scrollTop=top;}
+function hbGo(kind){var C=PA._hmCtx,f=hbF(),gs=[];
+Object.keys(HB.sel).sort(function(a,b){return +a-+b;}).forEach(function(no){Object.keys(HB.sel[no]).forEach(function(cb){var L=C.L0.filter(function(a){return a.no===no&&a.cb===cb&&f(a);});if(L.length)gs.push({no:no,cb:cb,lab:C.pn(no)+" · "+hmL(cb),L:L});});});
+if(!gs.length)return;var dts=C.its.map(function(x){return x.dt;}).filter(Boolean).sort(),nos={};gs.forEach(function(g){nos[g.no]=1;});
+var R={gs:gs,multi:true,pn:C.pn,who:Object.keys(nos).length===1?C.pn(gs[0].no):"Toplu rapor",team:C.team,meta:C.its.length+" maç"+(dts.length?" ("+dts[0].split("-").reverse().join(".")+(dts.length>1?" – "+dts[dts.length-1].split("-").reverse().join("."):"")+")":"")+(rvOn(C.ev)?" · sonuç "+Object.keys(C.ev).join(" "):"")+(C.osp==="F"?" · rakip pasör önde":C.osp==="B"?" · rakip pasör arkada":"")};
+hmReport(kind,R,$("hbmsg"));}
 function paRender(){
 var el=$("pa-body");if(!el)return;
 $("hs-pa").querySelector("h1").textContent=PA.solo&&PA.mode==="h"?"HEAT MAPS":"PLAYER ANALYSIS";
@@ -4298,6 +4325,7 @@ if((a=b.getAttribute("data-hmc"))){if(a==="ALL")PA.hm.cb={};else if(PA.hm.cb[a])
 if((a=b.getAttribute("data-hme"))){if(a==="ALL")PA.hm.ev={};else if(PA.hm.ev[a])delete PA.hm.ev[a];else PA.hm.ev[a]=1;paRender();return;}
 if((a=b.getAttribute("data-hmsp"))!==null){PA.hm.sp=a;paRender();return;}
 if((a=b.getAttribute("data-hmno"))){var HN=PA.hm.nos||(PA.hm.nos={});if(a==="ALL")PA.hm.nos={};else if(HN[a])delete HN[a];else HN[a]=1;paRender();return;}
+if(b.id==="hmbulk"){if(PA._hmCtx)hbOpen();return;}
 if(b.id==="hmdoc"){hmReport("doc");return;}
 if(b.id==="hmpng"){hmReport("png");return;}
 if((a=b.getAttribute("data-hmosp"))!==null){PA.hm.osp=a;paRender();return;}
