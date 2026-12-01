@@ -3617,7 +3617,8 @@ var L0=hmList(its,TA.ids),byNo={};L0.forEach(function(a){byNo[a.no]=(byNo[a.no]|
 if(H.no&&!byNo[H.no])H.no="";
 function pn(no){var q=TA.pl[no];return no+" "+((q&&q.name)||"");}
 h+='<div class="pasel"><div class="qbox"><b>Seçim</b><div class="row"><label class="lbl" for="paat">Takım</label><select id="paat">'+paTeams().map(function(T){return '<option value="'+esc(T.k)+'"'+(T.k===PA.a.t?" selected":"")+'>'+esc(T.name)+' ('+Object.keys(T.ids).length+' maç)</option>';}).join("")+'</select></div>';
-h+='<div class="row" style="margin-top:6px"><label class="lbl" for="hmno">Oyuncu</label><select id="hmno"><option value="">Tüm oyuncular ('+L0.length+' atak)</option>'+Object.keys(byNo).sort(function(a,b){return +a-+b;}).map(function(no){return '<option value="'+esc(no)+'"'+(no===H.no?" selected":"")+'>'+esc(pn(no))+' ('+byNo[no]+')</option>';}).join("")+'</select></div></div></div>';
+h+='<div class="row" style="margin-top:6px"><label class="lbl" for="hmno">Oyuncu</label><select id="hmno"><option value="">Tüm oyuncular ('+L0.length+' atak)</option>'+Object.keys(byNo).sort(function(a,b){return +a-+b;}).map(function(no){return '<option value="'+esc(no)+'"'+(no===H.no?" selected":"")+'>'+esc(pn(no))+' ('+byNo[no]+')</option>';}).join("")+'</select></div></div>'
++'<div class="qbox" style="border-color:var(--accent)"><b>Rapor al</b><p class="lbl" style="margin:0 0 8px">Aşağıda seçtiğin oyuncu, kod, sonuç ve rakip pasör ayarıyla görünen haritaları dışarı alır.</p><div class="row"><button id="hmdoc" style="font-weight:700">Word raporu indir (.docx)</button><button id="hmpng">Resim olarak indir (.png)</button></div><p class="lbl" id="hmrmsg" role="status" style="margin:6px 0 0"></p></div></div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar ('+esc(TA.name)+')</span><button class="rb2'+(!rvOn(PA.ms)?" on":"")+'" data-pams="ALL">Tümü</button>'+all.map(function(x){var ti=TA.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(PA.ms[x.id]?" on":"")+'" data-pams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
 var L1=L0.filter(function(a){return !H.no||a.no===H.no;}),cc={};L1.forEach(function(a){cc[a.cb]=(cc[a.cb]||0)+1;});
 var codes=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]||(a<b?-1:1);});
@@ -3635,6 +3636,8 @@ var osl=H.osp==="F"?" · rakip pasör önde":H.osp==="B"?" · rakip pasör arkad
 if(!H.sp)gs=[{lab:who+(rvOn(H.cb)?" · "+Object.keys(H.cb).map(hmL).join(", "):"")+osl,L:L}];
 else{var m={};L.forEach(function(a){var k=a[H.sp];(m[k]=m[k]||[]).push(a);});gs=Object.keys(m).map(function(k){return {lab:(H.sp==="cb"?hmL(k)+(H.no?"":" · "+TA.name):pn(k))+osl,L:m[k]};}).sort(function(a,b){return b.L.length-a.L.length;});}
 var more=gs.length>16?gs.length-16:0;gs=gs.slice(0,16);
+var dts=its.map(function(x){return x.dt;}).filter(Boolean).sort();
+PA._hm={gs:gs,who:who,team:TA.name,meta:its.length+" maç"+(dts.length?" ("+dts[0].split("-").reverse().join(".")+(dts.length>1?" – "+dts[dts.length-1].split("-").reverse().join("."):"")+")":"")+(rvOn(H.ev)?" · sonuç "+Object.keys(H.ev).join(" "):"")+(H.osp==="F"?" · rakip pasör önde":H.osp==="B"?" · rakip pasör arkada":"")};
 h+='<div class="paleg" style="margin-top:10px"><span>Atak yoğunluğu: az <i style="width:110px;background:linear-gradient(90deg,'+HMC.join(",")+')"></i> çok</span>'+(H.dir?RVE.map(function(e){return '<span><i style="background:'+RC[e]+'"></i>'+e+'</span>';}).join(""):'')+'</div>';
 h+='<div class="pag" style="grid-template-columns:repeat(auto-fill,minmax('+(gs.length>1?210:260)+'px,'+(gs.length>1?"1fr":"380px")+'))">'+gs.map(function(g){return hmCard(g.L,g.lab,H.dir);}).join("")+'</div>';
 var nc=L.filter(function(a){return a.p&&a.p.c;}).length,nz=L.filter(function(a){return a.p&&a.p.b&&!a.p.c;}).length,old=its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length;
@@ -4194,6 +4197,7 @@ m.forEach(function(b){
   else if(b.t==="note")body+=b.v.split("\n").map(function(l){return para(run(l,{sz:20}),{sh:"F3F7FB"});}).join("");
   else if(b.t==="table")body+=table(b.head,b.rows);
   else if(b.t==="svg"){body+=para(img(b.png,"png",b.w,b.h))+para(run(b.cap,{sz:16,c:"5B6B7B"}));}
+  else if(b.t==="img"&&b.url){body+=para(img(b64bytes(b.url),"jpeg",b.w,b.h));}
   else if(b.t==="heat"&&heatUrl){body+=para(img(b64bytes(heatUrl),"jpeg",440,466))+para(run(b.cap,{sz:16,c:"5B6B7B"}));}
 });
 var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>';
@@ -4220,6 +4224,21 @@ if(t.id==="prt"){PR.t=t.value;PR.no="";PR.ms={};}else if(t.id==="prp")PR.no=t.va
 var nt=0;root.addEventListener("input",function(e){if(e.target.id!=="prnote")return;PR.note=e.target.value;clearTimeout(nt);
   nt=setTimeout(function(){var w=$("prpw"),D=prData();if(w&&D)w.innerHTML=prHtml(prModel(D),PRH.url);},300);}); /* yalnızca rapor yenilenir, yazılan alan yerinde kalır */
 })();
+/* ---- HEAT MAPS raporu: görünen haritalar Word ya da PNG olarak ---- */
+function hmReportImgs(cb){var R=PA._hm;if(!R||!R.gs.length){cb(null);return;}var out=[],left=R.gs.length;
+R.gs.forEach(function(g,i){var n=g.L.length,k=0,e=0;g.L.forEach(function(a){if(a.ev==="#")k++;if(a.ev==="="||a.ev==="/")e++;});
+  hmImage(g.L,g.lab.split(" · ")[0],g.lab.split(" · ").slice(1).join(" · "),function(u){out[i]={u:u,lab:g.lab,st:n+" atak · sayı %"+rvF(rvPct(k,n))+" · verim %"+rvF(rvPct(k-e,n))};if(--left===0)cb(out);},true);});}
+function hmReport(kind){var R=PA._hm,msg=$("hmrmsg");if(!R||!R.gs.length){if(msg)msg.textContent="Raporlanacak harita yok; önce oyuncu ve kod seç.";return;}
+if(msg)msg.textContent="Hazırlanıyor...";
+var base=("Isi-Haritasi-"+R.who+"-"+R.team).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return {"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"}[c];}).replace(/[^A-Za-z0-9.-]+/g,"_");
+hmReportImgs(function(imgs){if(!imgs){if(msg)msg.textContent="Harita oluşturulamadı.";return;}
+  if(kind==="png"){var cols=Math.min(3,imgs.length),rows=Math.ceil(imgs.length/cols),W=440,Hh=466,c=document.createElement("canvas");c.width=cols*W+(cols+1)*20;c.height=90+rows*(Hh+20);
+    var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#14365a";g.font="bold 30px Arial";g.fillText(R.who+" · "+R.team,20,44);g.fillStyle="#5b6b7b";g.font="18px Arial";g.fillText(R.meta,20,74);
+    var left=imgs.length;imgs.forEach(function(o,i){var im=new Image();im.onload=function(){g.drawImage(im,20+(i%cols)*(W+20),90+Math.floor(i/cols)*(Hh+20),W,Hh);if(--left===0)c.toBlob(function(b){download(base+".png",b,"image/png");if(msg)msg.textContent=base+".png indirildi.";},"image/png");};im.onerror=function(){if(--left===0)msg.textContent="Resim oluşturulamadı.";};im.src=o.u;});return;}
+  var m=[{t:"title",v:R.who},{t:"meta",v:R.team+" · "+R.meta+" · Rapor tarihi "+new Date().toLocaleDateString("tr-TR")}];
+  imgs.forEach(function(o){m.push({t:"h4",v:o.lab},{t:"p",v:o.st,b:true});if(o.u)m.push({t:"img",url:o.u,w:440,h:466});});
+  m.push({t:"p",v:"Isı haritası, atakların rakip sahada düştüğü yerin yoğunluğunu gösterir (mavi az, kırmızı çok)."});
+  prDocx(m,null,function(u8){download(base+".docx",new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(msg)msg.textContent=base+".docx indirildi.";});});}
 function paRender(){
 var el=$("pa-body");if(!el)return;
 $("hs-pa").querySelector("h1").textContent=PA.solo&&PA.mode==="h"?"HEAT MAPS":"PLAYER ANALYSIS";
@@ -4263,6 +4282,8 @@ if(b.getAttribute("data-hmback")){PA.solo=false;app.hs="sheets";homeRender();sav
 if((a=b.getAttribute("data-hmc"))){if(a==="ALL")PA.hm.cb={};else if(PA.hm.cb[a])delete PA.hm.cb[a];else PA.hm.cb[a]=1;paRender();return;}
 if((a=b.getAttribute("data-hme"))){if(a==="ALL")PA.hm.ev={};else if(PA.hm.ev[a])delete PA.hm.ev[a];else PA.hm.ev[a]=1;paRender();return;}
 if((a=b.getAttribute("data-hmsp"))!==null){PA.hm.sp=a;paRender();return;}
+if(b.id==="hmdoc"){hmReport("doc");return;}
+if(b.id==="hmpng"){hmReport("png");return;}
 if((a=b.getAttribute("data-hmosp"))!==null){PA.hm.osp=a;paRender();return;}
 if(b.getAttribute("data-hmdir")){PA.hm.dir=!PA.hm.dir;paRender();return;}
 if((a=b.getAttribute("data-pasort"))){if(PA.sort&&PA.sort.k===a)PA.sort.d=-PA.sort.d;else PA.sort={k:a,d:-1};paRender();return;}
