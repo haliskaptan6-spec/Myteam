@@ -3425,7 +3425,7 @@ function rawGet(id,cb){rawDb(function(db){if(!db)return cb(null);try{var r=db.tr
 function rawDel(id){rawDb(function(db){if(!db)return;try{db.transaction("f","readwrite").objectStore("f").delete(id);}catch(e){}});}
 function rawKeep(out){out.forEach(function(o){if(!o||o.err||!o.raw)return;var it=libItems().filter(function(x){return x.name===o.name;})[0];if(it){it.raw=1;rawPut(it.id,o.name,o.raw);}});}
 /* ---- PLAYER ANALYSIS ---- */
-var PA={mode:"p",a:{t:"",no:""},b:{t:"",no:""},ms:{},met:"aeff",ph:"",h2h:false,lmet:"aeff",hm:{no:"",cb:{},ev:{},sp:"cb",dir:false,osp:""}},PAX=null,PACA="#14659f",PACB="#d9730d";
+var PA={mode:"p",a:{t:"",no:""},b:{t:"",no:""},ms:{},met:"aeff",ph:"",h2h:false,lmet:"aeff",hm:{nos:{},cb:{},ev:{},sp:"cb",dir:false,osp:""}},PAX=null,PACA="#14659f",PACB="#d9730d";
 function paIndex(){
 var L=libItems().filter(function(x){return x.ac;}),sig=L.map(function(x){return x.id+":"+x.ac.length;}).join("|");
 if(PAX&&PAX.sig===sig)return PAX;
@@ -3587,13 +3587,18 @@ HML={};Object.keys(lab).forEach(function(k){HML[k]=Object.keys(lab[k]).sort().jo
 var P=hmPts(out);out.forEach(function(a,i){a.p=P[i];
 if(a.p&&a.p.b&&!a.p.c){var w=/[A-D]/.test(a.sb)?24:52,fx=Math.sin((i+1)*12.9898)*43758.5453,fy=Math.sin((i+1)*78.233)*43758.5453;a.p.b=[Math.min(514,Math.max(166,a.p.b[0]+((fx-Math.floor(fx))*2-1)*w)),Math.min(794,Math.max(446,a.p.b[1]+((fy-Math.floor(fy))*2-1)*w))];}});
 return out;}
-var HMC=["#8f72c4","#5a63d6","#37c04a","#f2ee1f","#f7941d","#e3201b"]; /* az -> çok: DataVolley'deki gibi mor, mavi, yeşil, sarı, kırmızı */
-/* Her atak, düştüğü yerde küçük ve kenarı eriyen bir leke çizer; lekeler üst üste bindikçe koyulaşır ve süzgeç (hmblur) koyuluğu renge çevirir. Tek atak yeşil, üst üste binenler sarı ve kırmızı olur. */
+var HMC=["#3b7ddd","#37c04a","#f2d41f","#e3201b"],HMT=[12,38,62,84]; /* 4 kademe: mavi, yeşil, sarı, kırmızı; en çok atak yapılan yer her zaman kırmızı */
+/* Yoğunluk ızgarada hesaplanır ve haritadaki en yoğun noktaya göre 0-1'e ölçeklenir; süzgeç (hmblur) bu değeri 4 renge böler. */
 function hmHeat(L){
 var loc=L.filter(function(a){return a.p&&a.p.b;});if(!loc.length)return "";
-var op=Math.min(0.38,Math.max(0.17,0.38*Math.sqrt(12/loc.length))).toFixed(3);
-return '<g filter="url(#hmblur)">'+loc.map(function(a){return '<circle cx="'+a.p.b[0].toFixed(1)+'" cy="'+a.p.b[1].toFixed(1)+'" r="27" fill="url(#hmg)" fill-opacity="'+op+'"/>';}).join("")+'</g>';}
-function hmDefs(){return '<defs><filter id="hmblur" filterUnits="userSpaceOnUse" x="120" y="50" width="440" height="780" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.561 0.561 0.353 0.216 0.271 0.651 0.949 0.976 0.969 0.933 0.890"/><feFuncG type="table" tableValues="0.447 0.447 0.388 0.753 0.851 0.902 0.933 0.761 0.580 0.353 0.125"/><feFuncB type="table" tableValues="0.769 0.769 0.839 0.290 0.212 0.165 0.122 0.114 0.114 0.110 0.106"/><feFuncA type="table" tableValues="0 0.55 0.7 0.88 0.94 0.97 1 1 1 1 1"/></feComponentTransfer></filter><radialGradient id="hmg"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="0.45" stop-color="#000" stop-opacity="0.7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';}
+var X0=120,Y0=420,CW=6,NX=74,NY=70,G=new Float32Array(NX*NY),sg=21,k=1/(2*sg*sg),R=Math.ceil(sg*3/CW),mx=0,i;
+loc.forEach(function(a){var cx=Math.floor((a.p.b[0]-X0)/CW),cy=Math.floor((a.p.b[1]-Y0)/CW);
+  for(var yy=Math.max(0,cy-R);yy<=Math.min(NY-1,cy+R);yy++){var dy=Y0+yy*CW+CW/2-a.p.b[1];for(var xx=Math.max(0,cx-R);xx<=Math.min(NX-1,cx+R);xx++){var dx=X0+xx*CW+CW/2-a.p.b[0];G[yy*NX+xx]+=Math.exp(-(dx*dx+dy*dy)*k);}}});
+for(i=0;i<G.length;i++)if(G[i]>mx)mx=G[i];
+var h='<g filter="url(#hmblur)">';
+for(i=0;i<G.length;i++){var t=G[i]/mx;if(t<.1)continue;h+='<rect x="'+(X0+(i%NX)*CW)+'" y="'+(Y0+Math.floor(i/NX)*CW)+'" width="'+(CW+.5)+'" height="'+(CW+.5)+'" fill-opacity="'+t.toFixed(3)+'"/>';}
+return h+'</g>';}
+function hmDefs(){return '<defs><filter id="hmblur" filterUnits="userSpaceOnUse" x="110" y="410" width="460" height="440" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.5"/><feColorMatrix type="matrix" values="0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.231 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.216 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.890 0.890 0.890 0.890 0.890 0.890 0.890 0.890"/><feFuncG type="discrete" tableValues="0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.490 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.753 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.831 0.125 0.125 0.125 0.125 0.125 0.125 0.125 0.125"/><feFuncB type="discrete" tableValues="0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.867 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.290 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.122 0.106 0.106 0.106 0.106 0.106 0.106 0.106 0.106"/><feFuncA type="discrete" tableValues="0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"/></feComponentTransfer></filter><radialGradient id="hmg"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="0.45" stop-color="#000" stop-opacity="0.7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';}
 function hmCourt(L,dir,lab){return '<svg viewBox="'+(dir?"120 50 440 780":"120 424 440 406")+'" role="img" aria-label="'+esc(lab)+' atak ısı haritası">'+hmCourtIn(L,dir,"#9fc0d6","var(--text)")+'</svg>';}
 function hmCourtIn(L,dir,cl,ct){
 var loc=L.filter(function(a){return a.p&&a.p.b;}),W='stroke="'+cl+'"',top=dir?80:440,h='<rect x="160" y="'+top+'" width="360" height="'+(800-top)+'" fill="#fff" '+W+' stroke-width="2"/>';
@@ -3614,13 +3619,14 @@ var all=I.items.filter(function(x){return TA.ids[x.id]!==undefined;}).sort(funct
 var h='<svg width="0" height="0" style="position:absolute;width:0;height:0;border:0;overflow:hidden" aria-hidden="true">'+hmDefs()+'</svg>';
 if(!hmLoad(its,paRender))return h+'<div class="empty">Scout dosyaları okunuyor...</div>';
 var L0=hmList(its,TA.ids),byNo={};L0.forEach(function(a){byNo[a.no]=(byNo[a.no]||0)+1;});
-if(H.no&&!byNo[H.no])H.no="";
+if(!H.nos)H.nos={};Object.keys(H.nos).forEach(function(k){if(!byNo[k])delete H.nos[k];});var NS=Object.keys(H.nos).sort(function(a,b){return +a-+b;}),one=NS.length===1?NS[0]:"";
 function pn(no){var q=TA.pl[no];return no+" "+((q&&q.name)||"");}
 h+='<div class="pasel"><div class="qbox"><b>Seçim</b><div class="row"><label class="lbl" for="paat">Takım</label><select id="paat">'+paTeams().map(function(T){return '<option value="'+esc(T.k)+'"'+(T.k===PA.a.t?" selected":"")+'>'+esc(T.name)+' ('+Object.keys(T.ids).length+' maç)</option>';}).join("")+'</select></div>';
-h+='<div class="row" style="margin-top:6px"><label class="lbl" for="hmno">Oyuncu</label><select id="hmno"><option value="">Tüm oyuncular ('+L0.length+' atak)</option>'+Object.keys(byNo).sort(function(a,b){return +a-+b;}).map(function(no){return '<option value="'+esc(no)+'"'+(no===H.no?" selected":"")+'>'+esc(pn(no))+' ('+byNo[no]+')</option>';}).join("")+'</select></div></div>'
+h+='<p class="lbl" style="margin:8px 0 0">'+(NS.length?NS.length+' oyuncu seçili':'Tüm oyuncular')+' · oyuncuları aşağıdan seç (birden fazla seçebilirsin)</p></div>'
 +'<div class="qbox" style="border-color:var(--accent)"><b>Rapor al</b><p class="lbl" style="margin:0 0 8px">Aşağıda seçtiğin oyuncu, kod, sonuç ve rakip pasör ayarıyla görünen haritaları dışarı alır.</p><div class="row"><button id="hmdoc" style="font-weight:700">Word raporu indir (.docx)</button><button id="hmpng">Resim olarak indir (.png)</button></div><p class="lbl" id="hmrmsg" role="status" style="margin:6px 0 0"></p></div></div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar ('+esc(TA.name)+')</span><button class="rb2'+(!rvOn(PA.ms)?" on":"")+'" data-pams="ALL">Tümü</button>'+all.map(function(x){var ti=TA.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(PA.ms[x.id]?" on":"")+'" data-pams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
-var L1=L0.filter(function(a){return !H.no||a.no===H.no;}),cc={};L1.forEach(function(a){cc[a.cb]=(cc[a.cb]||0)+1;});
+h+='<div class="row" style="margin-top:8px"><span class="lbl">Oyuncular</span><button class="rb2'+(!NS.length?" on":"")+'" data-hmno="ALL">Tümü</button>'+Object.keys(byNo).sort(function(a,b){return +a-+b;}).map(function(no){return '<button class="rb2'+(H.nos[no]?" on":"")+'" data-hmno="'+esc(no)+'">'+esc(pn(no))+' <small>'+byNo[no]+'</small></button>';}).join("")+'</div>';
+var L1=L0.filter(function(a){return !NS.length||H.nos[a.no];}),cc={};L1.forEach(function(a){cc[a.cb]=(cc[a.cb]||0)+1;});
 var codes=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]||(a<b?-1:1);});
 Object.keys(H.cb).forEach(function(k){if(!cc[k])delete H.cb[k];});
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Atak kodu</span><button class="rb2'+(!rvOn(H.cb)?" on":"")+'" data-hmc="ALL">Tümü</button>'+codes.map(function(k){return '<button class="rb2'+(H.cb[k]?" on":"")+'" data-hmc="'+esc(k)+'">'+esc(hmL(k))+' <small>'+cc[k]+'</small></button>';}).join("")+'</div>';
@@ -3631,17 +3637,20 @@ var Lc=L1.filter(function(a){return !rvOn(H.cb)||H.cb[a.cb];}),nF=Lc.filter(OF).
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Rakip pasör</span>'+[["","Toplam",Lc.length],["F","Önde (2-3-4)",nF],["B","Arkada (1-6-5)",nB]].map(function(q){return '<button class="rb2'+(H.osp===q[0]?" on":"")+'" data-hmosp="'+q[0]+'">'+q[1]+' <small>'+q[2]+'</small></button>';}).join("")+(nU?'<span class="lbl">'+nU+' atakta rakip pasörün yeri okunamadı</span>':'')+'</div>';
 var L=Lc.filter(function(a){return (!H.osp||(H.osp==="F"?OF(a):OB(a)))&&(!rvOn(H.ev)||H.ev[a.ev]);});
 if(!L.length)return h+'<div class="empty" style="margin-top:10px">Bu seçimde atak yok.</div>';
-var who=H.no?pn(H.no):TA.name,gs=[];
+var who=one?pn(one):NS.length?NS.map(pn).join(", "):TA.name,gs=[],multi=NS.length>1;
 var osl=H.osp==="F"?" · rakip pasör önde":H.osp==="B"?" · rakip pasör arkada":"";
 if(!H.sp)gs=[{lab:who+(rvOn(H.cb)?" · "+Object.keys(H.cb).map(hmL).join(", "):"")+osl,L:L}];
-else{var m={};L.forEach(function(a){var k=a[H.sp];(m[k]=m[k]||[]).push(a);});gs=Object.keys(m).map(function(k){return {lab:(H.sp==="cb"?hmL(k)+(H.no?"":" · "+TA.name):pn(k))+osl,L:m[k]};}).sort(function(a,b){return b.L.length-a.L.length;});}
-var more=gs.length>16?gs.length-16:0;gs=gs.slice(0,16);
+else{var m={};L.forEach(function(a){var k=H.sp==="cb"&&multi?a.no+"|"+a.cb:a[H.sp];(m[k]=m[k]||[]).push(a);});
+  gs=Object.keys(m).map(function(k){var q=k.split("|"),no=H.sp==="no"?k:(multi?q[0]:one),cb=H.sp==="cb"?(multi?q[1]:k):"";
+    return {no:no,cb:cb,lab:(H.sp==="cb"?(multi?pn(q[0])+" · "+hmL(q[1]):hmL(k)+(one?"":" · "+TA.name)):pn(k))+osl,L:m[k]};})
+  .sort(function(a,b){return (multi?(+a.no-+b.no):0)||b.L.length-a.L.length;});}
+var gsAll=gs.slice(0,80),more=gs.length>16?gs.length-16:0;gs=gs.slice(0,16);
 var dts=its.map(function(x){return x.dt;}).filter(Boolean).sort();
-PA._hm={gs:gs,who:who,team:TA.name,meta:its.length+" maç"+(dts.length?" ("+dts[0].split("-").reverse().join(".")+(dts.length>1?" – "+dts[dts.length-1].split("-").reverse().join("."):"")+")":"")+(rvOn(H.ev)?" · sonuç "+Object.keys(H.ev).join(" "):"")+(H.osp==="F"?" · rakip pasör önde":H.osp==="B"?" · rakip pasör arkada":"")};
-h+='<div class="paleg" style="margin-top:10px"><span>Atak yoğunluğu: az <i style="width:110px;background:linear-gradient(90deg,'+HMC.join(",")+')"></i> çok</span>'+(H.dir?RVE.map(function(e){return '<span><i style="background:'+RC[e]+'"></i>'+e+'</span>';}).join(""):'')+'</div>';
+PA._hm={gs:gsAll,multi:multi,pn:pn,who:who,team:TA.name,meta:its.length+" maç"+(dts.length?" ("+dts[0].split("-").reverse().join(".")+(dts.length>1?" – "+dts[dts.length-1].split("-").reverse().join("."):"")+")":"")+(rvOn(H.ev)?" · sonuç "+Object.keys(H.ev).join(" "):"")+(H.osp==="F"?" · rakip pasör önde":H.osp==="B"?" · rakip pasör arkada":"")};
+h+='<div class="paleg" style="margin-top:10px"><span>Atak yoğunluğu: az '+HMC.map(function(c){return '<i style="background:'+c+';margin-right:2px;border-radius:2px"></i>';}).join("")+' çok (kırmızı: en çok vurulan bölge)</span>'+(H.dir?RVE.map(function(e){return '<span><i style="background:'+RC[e]+'"></i>'+e+'</span>';}).join(""):'')+'</div>';
 h+='<div class="pag" style="grid-template-columns:repeat(auto-fill,minmax('+(gs.length>1?210:260)+'px,'+(gs.length>1?"1fr":"380px")+'))">'+gs.map(function(g){return hmCard(g.L,g.lab,H.dir);}).join("")+'</div>';
 var nc=L.filter(function(a){return a.p&&a.p.c;}).length,nz=L.filter(function(a){return a.p&&a.p.b&&!a.p.c;}).length,old=its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length;
-h+='<p class="lbl" style="margin-top:10px;font-size:12px">'+(more?'En çok atak içeren 16 harita gösteriliyor, '+more+' tanesi gizlendi; kod ya da oyuncu seçerek daralt. ':'')+'Konum: '+nc+' atak scouttaki koordinattan, '+nz+' atak bölge ve alt bölge numarasından (koordinat girilmemiş ataklar, scouttaki bölgenin ya da alt bölgenin içine dağıtılarak konur; tam yeri bilinmez).'+(old?' '+old+' maçın scout dosyası bu cihazda saklı değil; o maçlarda yalnızca bölge numarası kullanıldı. SCOUTLAR bölümünden dosyayı yeniden yüklersen koordinatlar da gelir.':'')+'</p>';
+h+='<p class="lbl" style="margin-top:10px;font-size:12px">'+(more?'Ekranda ilk 16 harita gösteriliyor, '+more+' tanesi gizlendi; rapora hepsi girer (en fazla 80). ':'')+'Konum: '+nc+' atak scouttaki koordinattan, '+nz+' atak bölge ve alt bölge numarasından (koordinat girilmemiş ataklar, scouttaki bölgenin ya da alt bölgenin içine dağıtılarak konur; tam yeri bilinmez).'+(old?' '+old+' maçın scout dosyası bu cihazda saklı değil; o maçlarda yalnızca bölge numarası kullanıldı. SCOUTLAR bölümünden dosyayı yeniden yüklersen koordinatlar da gelir.':'')+'</p>';
 return h;}
 /* ---- Rotation Detail: HEAT MAP kutularını scouttan doldur ---- */
 var HD=null; /* {i:kutu, t:takım, no:forma, cb:[QUICK kodları, HIGH BALL kodları], rot, so} */
@@ -4227,7 +4236,7 @@ var nt=0;root.addEventListener("input",function(e){if(e.target.id!=="prnote")ret
 /* ---- HEAT MAPS raporu: görünen haritalar Word ya da PNG olarak ---- */
 function hmReportImgs(cb){var R=PA._hm;if(!R||!R.gs.length){cb(null);return;}var out=[],left=R.gs.length;
 R.gs.forEach(function(g,i){var n=g.L.length,k=0,e=0;g.L.forEach(function(a){if(a.ev==="#")k++;if(a.ev==="="||a.ev==="/")e++;});
-  hmImage(g.L,g.lab.split(" · ")[0],g.lab.split(" · ").slice(1).join(" · "),function(u){out[i]={u:u,lab:g.lab,st:n+" atak · sayı %"+rvF(rvPct(k,n))+" · verim %"+rvF(rvPct(k-e,n))};if(--left===0)cb(out);},true);});}
+  hmImage(g.L,g.lab.split(" · ")[0],g.lab.split(" · ").slice(1).join(" · "),function(u){out[i]={u:u,lab:g.lab,no:g.no,cb:g.cb,st:n+" atak · sayı %"+rvF(rvPct(k,n))+" · verim %"+rvF(rvPct(k-e,n))};if(--left===0)cb(out);},true);});}
 function hmReport(kind){var R=PA._hm,msg=$("hmrmsg");if(!R||!R.gs.length){if(msg)msg.textContent="Raporlanacak harita yok; önce oyuncu ve kod seç.";return;}
 if(msg)msg.textContent="Hazırlanıyor...";
 var base=("Isi-Haritasi-"+R.who+"-"+R.team).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return {"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"}[c];}).replace(/[^A-Za-z0-9.-]+/g,"_");
@@ -4236,7 +4245,8 @@ hmReportImgs(function(imgs){if(!imgs){if(msg)msg.textContent="Harita oluşturula
     var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#14365a";g.font="bold 30px Arial";g.fillText(R.who+" · "+R.team,20,44);g.fillStyle="#5b6b7b";g.font="18px Arial";g.fillText(R.meta,20,74);
     var left=imgs.length;imgs.forEach(function(o,i){var im=new Image();im.onload=function(){g.drawImage(im,20+(i%cols)*(W+20),90+Math.floor(i/cols)*(Hh+20),W,Hh);if(--left===0)c.toBlob(function(b){download(base+".png",b,"image/png");if(msg)msg.textContent=base+".png indirildi.";},"image/png");};im.onerror=function(){if(--left===0)msg.textContent="Resim oluşturulamadı.";};im.src=o.u;});return;}
   var m=[{t:"title",v:R.who},{t:"meta",v:R.team+" · "+R.meta+" · Rapor tarihi "+new Date().toLocaleDateString("tr-TR")}];
-  imgs.forEach(function(o){m.push({t:"h4",v:o.lab},{t:"p",v:o.st,b:true});if(o.u)m.push({t:"img",url:o.u,w:440,h:466});});
+  var lastNo=null;imgs.forEach(function(o){if(R.multi&&o.no&&o.no!==lastNo){m.push({t:"h",v:R.pn(o.no)});lastNo=o.no;}
+    m.push({t:"h4",v:R.multi&&o.cb?o.lab.split(" · ").slice(1).join(" · "):o.lab},{t:"p",v:o.st,b:true});if(o.u)m.push({t:"img",url:o.u,w:440,h:466});});
   m.push({t:"p",v:"Isı haritası, atakların rakip sahada düştüğü yerin yoğunluğunu gösterir (mavi az, kırmızı çok)."});
   prDocx(m,null,function(u8){download(base+".docx",new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(msg)msg.textContent=base+".docx indirildi.";});});}
 function paRender(){
@@ -4282,6 +4292,7 @@ if(b.getAttribute("data-hmback")){PA.solo=false;app.hs="sheets";homeRender();sav
 if((a=b.getAttribute("data-hmc"))){if(a==="ALL")PA.hm.cb={};else if(PA.hm.cb[a])delete PA.hm.cb[a];else PA.hm.cb[a]=1;paRender();return;}
 if((a=b.getAttribute("data-hme"))){if(a==="ALL")PA.hm.ev={};else if(PA.hm.ev[a])delete PA.hm.ev[a];else PA.hm.ev[a]=1;paRender();return;}
 if((a=b.getAttribute("data-hmsp"))!==null){PA.hm.sp=a;paRender();return;}
+if((a=b.getAttribute("data-hmno"))){var HN=PA.hm.nos||(PA.hm.nos={});if(a==="ALL")PA.hm.nos={};else if(HN[a])delete HN[a];else HN[a]=1;paRender();return;}
 if(b.id==="hmdoc"){hmReport("doc");return;}
 if(b.id==="hmpng"){hmReport("png");return;}
 if((a=b.getAttribute("data-hmosp"))!==null){PA.hm.osp=a;paRender();return;}
@@ -4294,7 +4305,7 @@ if((a=b.getAttribute("data-pams"))){if(a==="ALL")PA.ms={};else{if(PA.ms[a])delet
 });
 root.addEventListener("change",function(e){var t=e.target;
 if(t.id==="paat"){PA.a.t=t.value;PA.a.no="";PA.ms={};}else if(t.id==="pabt"){PA.b.t=t.value;PA.b.no="";}
-else if(t.id==="paap")PA.a.no=t.value;else if(t.id==="pabp")PA.b.no=t.value;else if(t.id==="pamet")PA.met=t.value;else if(t.id==="palmet")PA.lmet=t.value;else if(t.id==="hmno")PA.hm.no=t.value;else return;
+else if(t.id==="paap")PA.a.no=t.value;else if(t.id==="pabp")PA.b.no=t.value;else if(t.id==="pamet")PA.met=t.value;else if(t.id==="palmet")PA.lmet=t.value;else return;
 paRender();});
 })();
 var CC={id:null,msg:""};
