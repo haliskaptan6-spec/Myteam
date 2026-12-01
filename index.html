@@ -3998,6 +3998,49 @@ if(RD.hasRot&&!TA.rp)h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyo
 else if(!RD.hasRot)h+='<div class="empty" style="margin-top:10px">Pasör pozisyonu okunamadı: scout dosyaları bu cihazda saklı değil. SCOUTLAR bölümünden yeniden yükle.</div>';
 h+='<p class="lbl" style="margin-top:10px;font-size:12px">Karşılama zonu: scoutta karşılamanın yazıldığı bitiş zonu. Poz %: # ve + karşılamaların payı. Oyun kurgusu: karşılayan takımın o ralliden sonraki ilk atağı; atak kodları Zone chart sekmesindeki bölgelerine yazılır. Isı haritasında koordinatı olmayan karşılamalar zon ya da alt zon içine dağıtılarak konur.</p>';
 return h;}
+/* ---- TEAM ANALYSIS Word raporu: ekranda görünen bölümler (seçilenler) Word'e aktarılır ---- */
+function taSections(){var el=$("ta-body"),out=[],cur=null;if(!el)return out;
+Array.prototype.forEach.call(el.children,function(n){if(n.tagName==="H2"){cur={t:n.textContent.trim(),nodes:[]};out.push(cur);return;}if(cur&&!n.classList.contains("row"))cur.nodes.push(n);});
+var tail=out.length?out[out.length-1]:null;if(tail){var last=tail.nodes[tail.nodes.length-1];if(last&&last.tagName==="P"&&last.classList.contains("lbl")){tail.nodes.pop();out.note=last.textContent.trim();}}
+return out;}
+function taFilters(){var el=$("ta-body"),f=[];Array.prototype.forEach.call(el.children,function(n){if(n.tagName==="H2")return;if(!n.classList.contains("row"))return;
+  var lb=n.querySelector(".lbl,label"),on=Array.prototype.map.call(n.querySelectorAll(".rb2.on"),function(b){return b.childNodes[0].textContent.trim();}),sel=n.querySelector("select");
+  if(sel)f.push((lb?lb.textContent.trim():"")+": "+sel.selectedOptions[0].textContent.trim());else if(lb&&on.length)f.push(lb.textContent.trim()+": "+on.join(", "));});return f;}
+var TAVAR={"--court":"#eef4fa","--line":"#9fb6cc","--text":"#1b2530","--muted":"#5b6b7b","--panel":"#ffffff","--accent":"#2A4F8C","--bg":"#ffffff"};
+function taSvg(n){var vb=(n.getAttribute("viewBox")||"").split(/\s+/).map(Number);if(vb.length!==4||!vb[2])return null;
+var r=vb[3]/vb[2],w=r>0.6?300:600,h=Math.round(w*r),c=n.cloneNode(true);c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",w);c.setAttribute("height",h);c.removeAttribute("style");
+var st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent="text{fill:#1b2530;font-family:Arial,Helvetica,sans-serif}";c.insertBefore(st,c.firstChild);
+var x=new XMLSerializer().serializeToString(c).replace(/var\((--[a-z-]+)\)/g,function(m,k){return TAVAR[k]||"#1b2530";});return {t:"svg",v:x,w:w,h:h,cap:""};}
+function taTable(t){var rows=Array.prototype.map.call(t.rows,function(r){return Array.prototype.map.call(r.cells,function(c){return c.textContent.replace(/\s+/g," ").trim();});});
+if(t.classList.contains("rch")){/* zonlara göre karşılama değerleri: renkli çubuklar sayıya çevrilir */
+  return {t:"table",head:["Zon"].concat(RVE).concat(["Top","Poz %","Hata %"]),rows:Array.prototype.map.call(t.rows,function(r){var c={};Array.prototype.forEach.call(r.cells[1].querySelectorAll("div[title]"),function(d){var m=/^(.)\: (\d+)/.exec(d.getAttribute("title"));if(m)c[m[1]]=m[2];});
+    return [r.cells[0].textContent.trim()].concat(RVE.map(function(e){return c[e]||"0";})).concat([r.cells[2].textContent.trim(),r.cells[3].textContent.replace("poz","").trim(),r.cells[4].textContent.replace("hata","").trim()]);})};}
+if(!rows.length)return null;var hd=t.tHead?rows.shift():rows.shift();return {t:"table",head:hd,rows:rows};}
+function taWalk(n,m){if(n.nodeType!==1)return;var tg=n.tagName;
+if(tg==="svg"){if(n.getAttribute("width")==="0")return;var b=taSvg(n);if(b)m.push(b);return;}
+if(tg==="TABLE"){var tb=taTable(n);if(tb)m.push(tb);return;}
+if(tg==="H3"){m.push({t:"h4",v:n.textContent.replace(/\s+/g," ").trim()});return;}
+if(tg==="H4"){m.push({t:"p",v:n.textContent.trim(),b:true});return;}
+if(tg==="P"||n.classList.contains("empty")){var tx=n.textContent.replace(/\s+/g," ").trim();if(tx)m.push({t:"p",v:tx});return;}
+if(n.classList.contains("paleg")){m.push({t:"p",v:n.textContent.replace(/\s+/g," ").trim()});return;}
+Array.prototype.forEach.call(n.childNodes,function(ch){taWalk(ch,m);});}
+function taDocOpen(){var secs=taSections();if(!secs.length)return;var d=$("tadlg");
+if(!d){d=document.createElement("dialog");d.id="tadlg";d.style.cssText="width:min(560px,94vw);border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);color:var(--text)";document.body.appendChild(d);
+  d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="tadx"){d.close();return;}
+    if(b.id==="taall"||b.id==="tanone"){d.querySelectorAll("input[data-tasec]").forEach(function(c){c.checked=b.id==="taall";});return;}
+    if(b.id==="tago")taDocGo();});}
+d.innerHTML='<h3 style="margin:0 0 4px">Word raporu: '+esc(TATABS.filter(function(q){return q[0]===TA.tab;})[0][1])+'</h3><p class="lbl" style="margin:0 0 10px">Rapora girecek bölümleri seç. Takım, maç, kimin oyunu, karşılama değeri ve pasör pozisyonu gibi seçimler ekrandaki gibi uygulanır ve raporun başına yazılır.</p>'
+ +secs.map(function(sc,i){return '<label class="scl" style="display:block;margin:6px 0"><input type="checkbox" data-tasec="'+i+'" checked> '+esc(sc.t)+'</label>';}).join("")
+ +'<div class="row" style="margin-top:12px"><button id="taall">Hepsi</button><button id="tanone">Hiçbiri</button><button id="tago" style="margin-left:auto;font-weight:800">Word raporu oluştur</button><button id="tadx">Kapat</button></div><p class="lbl" id="tamsg" style="margin:6px 0 0"></p>';
+if(!d.open)d.showModal();}
+function taDocGo(){var d=$("tadlg"),secs=taSections(),pick={},msg=$("tamsg");d.querySelectorAll("input[data-tasec]").forEach(function(c){if(c.checked)pick[c.getAttribute("data-tasec")]=1;});
+if(!Object.keys(pick).length){msg.textContent="En az bir bölüm seç.";return;}msg.textContent="Hazırlanıyor...";
+var D=taData(),tn=D&&D.T?D.T.name:"Takım",tab=TATABS.filter(function(q){return q[0]===TA.tab;})[0][1];
+var m=[{t:"title",v:tn+" · Team Analysis · "+tab},{t:"meta",v:taFilters().join(" · ")+" · Rapor tarihi "+new Date().toLocaleDateString("tr-TR")}];
+secs.forEach(function(sc,i){if(!pick[i])return;m.push({t:"h",v:sc.t});sc.nodes.forEach(function(n){taWalk(n,m);});});
+if(secs.note)m.push({t:"p",v:secs.note});
+var tr={"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"},nm=("Team-Analysis-"+tab+"-"+tn).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return tr[c];}).replace(/[^A-Za-z0-9.-]+/g,"_")+".docx";
+prDocx(m,null,function(u8){download(nm,new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");msg.textContent=nm+" indirildi.";});}
 function taRender(){
 var el=$("ta-body");if(!el)return;
 if(!paTeams().length){el.innerHTML='<div class="empty">Analiz için önce SCOUTLAR bölümünden (ya da Rotation Detail sayfasından) scout yükle.</div>';return;}
@@ -4006,7 +4049,7 @@ if(D===false){el.innerHTML='<div class="empty">Scout dosyaları okunuyor...</div
 if(!D){el.innerHTML="";return;}
 TAL=D.lab;
 var T=D.T,opp=TA.who!=="me";
-var h='<div class="row">'+TATABS.map(function(q){return '<button class="rb2'+(TA.tab===q[0]?" on":"")+'" data-tatab="'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:8px"><label class="lbl" for="tat">Takım</label><select id="tat">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===TA.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select></div>';
+var h='<div class="row">'+TATABS.map(function(q){return '<button class="rb2'+(TA.tab===q[0]?" on":"")+'" data-tatab="'+q[0]+'">'+q[1]+'</button>';}).join("")+'<button id="tadoc" style="margin-left:auto;font-weight:800;border-color:var(--accent);color:var(--accent)">Word raporu (.docx)</button></div><div class="row" style="margin-top:8px"><label class="lbl" for="tat">Takım</label><select id="tat">'+paTeams().map(function(q){return '<option value="'+esc(q.k)+'"'+(q.k===TA.t?" selected":"")+'>'+esc(q.name)+' ('+Object.keys(q.ids).length+' maç)</option>';}).join("")+'</select></div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Maçlar</span><button class="rb2'+(!rvOn(TA.ms)?" on":"")+'" data-tams="ALL">Tümü</button>'+D.all.map(function(x){var ti=T.ids[x.id],d=(x.dt||"").split("-");return '<button class="rb2'+(TA.ms[x.id]?" on":"")+'" data-tams="'+x.id+'">'+esc((x.teams[1-ti]||"?").slice(0,18))+(d.length===3?" "+d[2]+"."+d[1]:"")+'</button>';}).join("")+'</div>';
 h+='<div class="row" style="margin-top:8px"><span class="lbl">Kimin oyunu</span>'+[["me",T.name],["opp","Rakipler (toplam)"],["each","Rakipler (ayrı ayrı)"]].map(function(q){return '<button class="rb2'+(TA.who===q[0]?" on":"")+'" data-tawho="'+q[0]+'">'+esc(q[1])+'</button>';}).join("")+'</div>';
 var RD=TA.tab==="rec"?taRecData(D):null,rc={};
@@ -4039,6 +4082,7 @@ el.innerHTML=h;}
 (function(){
 var root=$("hs-ta");
 root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
+if(b.id==="tadoc"){taDocOpen();return;}
 if((a=b.getAttribute("data-tatab"))){TA.tab=a;taRender();return;}
 if((a=b.getAttribute("data-tarp"))!==null){TA.rp=+a;taRender();return;}
 if((a=b.getAttribute("data-tarz"))){if(a==="ALL")TA.rz={};else if(TA.rz[a])delete TA.rz[a];else TA.rz[a]=1;taRender();return;}
