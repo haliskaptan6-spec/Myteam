@@ -551,7 +551,7 @@ main{max-width:none!important}
 <div id="tab-home" role="tabpanel" aria-label="Ana sayfa">
 <div class="hm">
 <nav class="hnav" id="hnav" aria-label="Ana menü">
-<button data-hs="sheets">SHEETLER</button><button data-hs="teams">TAKIMLAR</button><button data-hs="scoutlib">SCOUTLAR</button><button data-hs="pa">PLAYER ANALYSIS</button><button data-hs="pr">PLAYER REPORT</button><button data-hs="ta">TEAM ANALYSIS</button><button data-hs="vm">VIDEO MONTAGE</button><button data-hs="video">VIDEO CAPTURE</button><button data-hs="convert">CONVERT</button><button data-hs="scout">SCOUTING</button>
+<button data-hs="sheets">SHEETLER</button><button data-hs="teams">TAKIMLAR</button><button data-hs="scoutlib">SCOUTLAR</button><button data-hs="pa">PLAYER ANALYSIS</button><button data-hs="pr">PLAYER REPORT</button><button data-hs="scoutm">MATCHES</button><button data-hs="ta">TEAM ANALYSIS</button><button data-hs="vm">VIDEO MONTAGE</button><button data-hs="video">VIDEO CAPTURE</button><button data-hs="convert">CONVERT</button><button data-hs="scout">SCOUTING</button>
 </nav>
 <div class="hmain">
 <section id="hs-matches" hidden><h1 class="sh">MAÇLAR</h1>
@@ -699,7 +699,7 @@ main{max-width:none!important}
 <button id="vb5">-5 sn</button><button id="vf5">+5 sn</button><button id="vfb">Bir kare geri</button><button id="vff">Bir kare ileri</button></div>
 <div class="vwrap"><video id="vplay" controls playsinline></video></div>
 </section>
-<section id="hs-scoutm" hidden><h1 class="sh">MAÇ TUT</h1><div id="sm-body"></div></section>
+<section id="hs-scoutm" hidden><h1 class="sh">MATCHES</h1><div id="sm-body"></div></section>
 <section id="hs-scout" hidden><h1 class="sh">SCOUTING</h1><p class="lbl" style="margin:0 0 10px">Maç tutma ayarları: her istatistikçinin atak kodları, setter call'ları ve hesap tabloları ayrı bir profilde durur.</p><div id="sc-body"></div></section>
 <section id="hs-convert" hidden><h1 class="sh">CONVERT</h1>
 <p class="lbl" style="margin:0 0 12px">Videoları birleştir ve dosya boyutunu küçült. İşlem bu bilgisayarda yapılır, dosyalar dışarı çıkmaz.</p>
@@ -4962,7 +4962,7 @@ if(sv&&sv.ok&&a.cs&&a.ce){var s=xy(a.cs,sv.v),e=xy(a.ce,sv.v);if(s[1]<440&&e[1]>
 if(p&&((/[1-9]/.test(a.sz)&&+a.sz!==ozone(p.a))||(/[1-9]/.test(a.ez)&&+a.ez!==zone(p.b))))p=null;
 var viaC=!!p;if(!p)p=byZone(a);
 if(p){if(viaC)nC++;else nZ++;}
-if(p&&STARTC[a.cb])p.a=STARTC[a.cb].slice();else if(p&&COMBO[a.cb]&&START[COMBO[a.cb]])p.a=START[COMBO[a.cb]].slice();
+var sp1=p&&scStart(a.cb);if(sp1)p.a=sp1;else if(p&&STARTC[a.cb])p.a=STARTC[a.cb].slice();else if(p&&COMBO[a.cb]&&START[COMBO[a.cb]])p.a=START[COMBO[a.cb]].slice();
 if(!p){skip.nocoord++;sk.push({why:"Atağın başlangıç/bitiş bölgesi okunamadı (bölge: "+a.sz+"→"+a.ez+", koordinat: "+a.cs+"→"+a.ce+")",r:a.r,e:a.e,a:a.a});return;}
 if([1,6,5,4,3,2].indexOf(a.rot)<0){skip.nocoord++;sk.push({why:"Pasörün pozisyonu okunamadı (rot="+a.rot+")",r:a.r,e:a.e,a:a.a});return;}
 var kk=COMBO[a.cb];if(!kk&&a.cb&&!/^[~\s]*$/.test(a.cb)){var u=ucb[a.cb]||(ucb[a.cb]={n:0,ex:a.a});u.n++;}
@@ -5121,7 +5121,7 @@ if(sv&&sv.ok&&a.cs&&a.ce){var s=xyM(a.cs,sv.v),e=xyM(a.ce,sv.v);if(s[1]<440&&e[1
 var p=byZone(a);
 if(!p&&/[1-9]/.test(a.ez)){var q=byZone({cb:a.cb,sz:"3",ez:a.ez,sb:a.sb});if(q)p={a:null,b:q.b};}
 if(!p)return null;
-if(STARTC[a.cb])p.a=STARTC[a.cb].slice();else if(COMBO[a.cb]&&START[COMBO[a.cb]])p.a=START[COMBO[a.cb]].slice();
+var sp0=scStart(a.cb);if(sp0)p.a=sp0;else if(STARTC[a.cb])p.a=STARTC[a.cb].slice();else if(COMBO[a.cb]&&START[COMBO[a.cb]])p.a=START[COMBO[a.cb]].slice();
 return {a:p.a,b:p.b,c:false,out:false};});
 };
 })();
@@ -5653,7 +5653,7 @@ tmScRender();
 function homeRender(){
 try{libToClubsOnce();}catch(x){}
 var hs=app.hs||"sheets",keys=["matches","teams","season","sheets","video","convert","scout","scoutm","scoutlib","pa","vm","ta","pr"];
-if(["sheets","teams","scoutlib","pa","vm","ta","pr","video","convert","scout"].indexOf(hs)<0)hs="sheets";
+if(["sheets","teams","scoutlib","pa","vm","ta","pr","scoutm","video","convert","scout"].indexOf(hs)<0)hs="sheets";
 if(hs!=="vm"&&typeof vmLeave==="function")vmLeave();
 keys.forEach(function(k){$("hs-"+k).hidden=k!==hs;});
 var nb=$("hnav").querySelectorAll("[data-hs]");
@@ -5958,6 +5958,19 @@ var SC_BALL=[["H","H · High"],["M","M · Medium"],["Q","Q · Quick"],["T","T ·
 var SC_TGT=[["-","- (yok)"],["F","F · Front"],["B","B · Back"],["C","C · Center"],["P","P · Pipe"],["S","S · Setter"]];
 function scInp(path,val,w,extra){return '<input data-sc="'+path+'" value="'+esc(val)+'" style="width:'+(w||60)+'px"'+(extra||"")+'>';}
 function scChk(path,v,label){return '<label class="scl"><input type="checkbox" data-sc="'+path+'"'+(v?" checked":"")+'> '+label+'</label>';}
+/* Atak kodlarının sahadaki başlangıç noktası: kendi yarı saha (file üstte), koordinatlar 160-520 x 440-800 */
+var SCSEL=-1;
+function scCourtH(p){var a=SCSEL>=0?p.atk[SCSEL]:null;
+var h='<div class="qbox" style="flex:0 1 380px;position:sticky;top:12px"><b>Atak başlangıç noktaları</b><p class="lbl" style="margin:4px 0 8px">'+(a?'<b style="color:var(--accent)">'+esc(a.c||"(kodsuz)")+'</b> seçili: sahada atağın başladığı noktaya bas. Zon da kendiliğinden güncellenir.':'Tablodaki bir kodun <b>Yer</b> düğmesine bas, sonra sahada o atağın başladığı noktaya bas.')+'</p>';
+h+='<svg id="sccourt" viewBox="140 400 400 420" style="width:100%;max-width:380px;display:block;cursor:'+(a?"crosshair":"default")+';border:0;background:none" role="img" aria-label="Atak başlangıç noktaları"><rect x="160" y="440" width="360" height="360" fill="var(--court)" stroke="var(--line)" stroke-width="2"/>';
+[280,400].forEach(function(x){h+='<line x1="'+x+'" y1="440" x2="'+x+'" y2="800" stroke="var(--line)" stroke-dasharray="4 4"/>';});
+[560,680].forEach(function(y){h+='<line x1="160" y1="'+y+'" x2="520" y2="'+y+'" stroke="var(--line)"'+(y===680?' stroke-dasharray="4 4"':' stroke-width="2"')+'/>';});
+[[500,[4,3,2]],[620,[7,8,9]],[740,[5,6,1]]].forEach(function(r){[220,340,460].forEach(function(x,i){h+='<text x="'+x+'" y="'+(r[0]+8)+'" text-anchor="middle" font-size="26" style="fill:var(--muted);opacity:.35">'+r[1][i]+'</text>';});});
+h+='<line x1="146" y1="440" x2="534" y2="440" stroke="var(--text)" stroke-width="6"/><text x="340" y="414" text-anchor="middle" font-size="13" style="fill:var(--muted)">FİLE</text>';
+p.atk.forEach(function(e,i){if(e.x==null)return;var on=i===SCSEL;h+='<g data-scdot="'+i+'" style="cursor:pointer"><circle cx="'+e.x+'" cy="'+e.y+'" r="'+(on?13:9)+'" fill="'+esc(e.k||"#2a5bd7")+'" stroke="'+(on?"#fff":"var(--panel)")+'" stroke-width="'+(on?3:2)+'"/><text x="'+e.x+'" y="'+(e.y-15)+'" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:4">'+esc(e.c)+'</text></g>';});
+h+='</svg><div class="row" style="margin-top:8px">'+(a&&a.x!=null?'<button data-scposx="1">Bu kodun noktasını kaldır</button>':'')+(a?'<button data-scposc="1">Seçimi bırak</button>':'')+'</div><p class="lbl" style="margin:6px 0 0">Bu noktalar Rotation Detail ve ısı haritalarında atak oklarının başlangıcı olarak kullanılır (ana profilin kodlarında).</p></div>';
+return h;}
+function scStart(code){/* ana profildeki başlangıç noktası, atak yapan takım üstte olacak şekilde (Rotation Detail koordinatı) */var M=app.sc&&scMain();if(!M||!code)return null;var e=M.atk.filter(function(q){return q.c===code&&q.x!=null;})[0];return e?[680-e.x,880-e.y]:null;}
 function scRender(){
 if(typeof SC_TABS==="undefined")return;scFix();var s=app.sc,p=scProf(),el=$("sc-body");if(!el)return;
 var h='<div class="row" style="align-items:center;margin-bottom:10px"><span class="lbl" style="margin:0">İstatistikçi profili</span><select id="sc-prof">'+s.profs.map(function(q){return '<option value="'+q.id+'"'+(q.id===p.id?" selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select><input data-scname="1" value="'+esc(p.name)+'" style="width:170px"><button data-scact="new">Yeni profil</button><button data-scact="dup">Kopyala</button>'+(p.id===app.sc.main?'<span class="lbl" style="margin:0 4px;color:var(--accent);font-weight:700">ANA PROFİL (standart kodlar)</span>':'<button data-scact="main">Ana profil yap</button>')+'<span hidden></span><button data-scact="del">Sil</button><button data-scact="imp">Dosyadan al (.vsm / .dvw)</button><input type="file" id="sc-file" accept=".vsm,.dvw,.json,.txt" hidden></div>';
@@ -5967,8 +5980,8 @@ if(t==="atk"){
 var MP=scMain(),isM=p.id===MP.id;
 h+='<p class="lbl">Her atak koduna zon, top tipi ve hedef pasör ata. Kodlar 2 harf olur (ör. XC). Maç kodunda atak böyle yazılır: <b>*12AH# XC</b></p>'
 +(isM?'<p class="lbl">Bu ANA PROFİL: analizler (ısı haritaları, zone chart, raporlar, Rotation Detail) bu kodlarla gösterilir. Başka istatistikçilerin profillerinde her kodun buradaki karşılığı seçilir.</p>':'<p class="lbl"><b>Standart kod:</b> bu istatistikçinin kodunun ana profildeki ("'+esc(MP.name)+'") karşılığı. Örneğin bu profilde 4 fast X5 ise standart kod XS seçilir; analizlerde ikisi aynı atak sayılır. Boş bırakırsan zon, top tipi ve hedefe göre otomatik eşlenir (önerilen kod yazıyor).</p>')
-+'<div class="sctbl"><div class="schd"><span style="width:48px">Kod</span><span style="width:56px">Zon</span><span style="width:122px">Top</span><span style="width:122px">Hedef</span><span style="width:34px">Renk</span>'+(isM?'':'<span style="width:150px">Standart kod</span>')+'<span>Açıklama</span></div>'
-+p.atk.map(function(a,i){return '<div class="scr">'+scInp("atk."+i+".c",a.c,48,' maxlength="2"')+'<select data-sc="atk.'+i+".z"+'">'+scOpt(0,a.z,[1,2,3,4,5,6,7,8,9])+'</select><select data-sc="atk.'+i+'.b">'+scOpt(0,a.b,SC_BALL)+'</select><select data-sc="atk.'+i+'.t">'+scOpt(0,a.t,SC_TGT)+'</select><input type="color" data-sc="atk.'+i+'.k" value="'+esc(a.k||"#2a5bd7")+'">'+(isM?'':(function(){var sg=scSugA(a,MP);return '<select data-sc="atk.'+i+'.std" style="width:150px" title="Ana profildeki karşılığı"><option value="">'+(sg?"otomatik: "+esc(sg):"eşleşme yok")+'</option>'+MP.atk.map(function(m){return '<option value="'+esc(m.c)+'"'+(a.std===m.c?" selected":"")+'>'+esc(m.c)+(m.d?" · "+esc(m.d).slice(0,18):"")+'</option>';}).join("")+'</select>';})())+scInp("atk."+i+".d",a.d,220)+'<button data-scdel="atk.'+i+'">Sil</button></div>';}).join("")+'</div><div class="row"><button data-scadd="atk">+ Atak kodu ekle</button></div>';
++'<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 760px;min-width:0"><div class="sctbl"><div class="schd"><span style="width:48px">Kod</span><span style="width:56px">Zon</span><span style="width:122px">Top</span><span style="width:122px">Hedef</span><span style="width:34px">Renk</span>'+(isM?'':'<span style="width:150px">Standart kod</span>')+'<span>Açıklama</span></div>'
++p.atk.map(function(a,i){return '<div class="scr">'+scInp("atk."+i+".c",a.c,48,' maxlength="2"')+'<select data-sc="atk.'+i+".z"+'">'+scOpt(0,a.z,[1,2,3,4,5,6,7,8,9])+'</select><select data-sc="atk.'+i+'.b">'+scOpt(0,a.b,SC_BALL)+'</select><select data-sc="atk.'+i+'.t">'+scOpt(0,a.t,SC_TGT)+'</select><input type="color" data-sc="atk.'+i+'.k" value="'+esc(a.k||"#2a5bd7")+'">'+(isM?'':(function(){var sg=scSugA(a,MP);return '<select data-sc="atk.'+i+'.std" style="width:150px" title="Ana profildeki karşılığı"><option value="">'+(sg?"otomatik: "+esc(sg):"eşleşme yok")+'</option>'+MP.atk.map(function(m){return '<option value="'+esc(m.c)+'"'+(a.std===m.c?" selected":"")+'>'+esc(m.c)+(m.d?" · "+esc(m.d).slice(0,18):"")+'</option>';}).join("")+'</select>';})())+scInp("atk."+i+".d",a.d,220)+'<button data-scpos="'+i+'" class="'+(SCSEL===i?"on":"")+'" title="Sahada atağın başladığı yeri işaretle"'+(SCSEL===i?' style="background:var(--accent-bg);border-color:var(--accent);color:var(--accent)"':'')+'>'+(a.x!=null?"● Yer":"Yer")+'</button><button data-scdel="atk.'+i+'">Sil</button></div>';}).join("")+'</div><div class="row"><button data-scadd="atk">+ Atak kodu ekle</button></div></div>'+scCourtH(p)+'</div>';
 }else if(t==="set"){
 var MP2=scMain(),isM2=p.id===MP2.id;
 h+='<p class="lbl">Setter call kodları K ile başlar (ör. K1). Pas satırında böyle yazılır: <b>*02EQ+ K1</b></p>'+(isM2?'':'<p class="lbl"><b>Standart kod:</b> bu çağrının ana profildeki karşılığı. Boş bırakırsan aynı kod ya da aynı açıklama otomatik eşlenir.</p>')
@@ -6059,8 +6072,16 @@ if(t.id==="sc-prof"){app.sc.cur=t.value;save();scRender();}
 else if(t.id==="sc-file"&&t.files[0]){scImport(t.files[0]);t.value="";}
 });
 root.addEventListener("click",function(e){
+var sv=e.target.closest&&e.target.closest("#sccourt");
+if(sv){var dt=e.target.closest("[data-scdot]");if(dt&&SCSEL<0){SCSEL=+dt.getAttribute("data-scdot");scRender();return;}
+  if(SCSEL<0)return;var pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var q=pt.matrixTransform(sv.getScreenCTM().inverse()),x=Math.round(Math.max(162,Math.min(518,q.x))),y=Math.round(Math.max(442,Math.min(798,q.y)));
+  var pr=scProf(),en=pr.atk[SCSEL];if(!en)return;en.x=x;en.y=y;en.z=zone([x,y]);SCTR={};save();scRender();return;}
 var b=e.target.closest("button");if(!b)return;
 var p=scProf(),tab=b.getAttribute("data-sctab"),act=b.getAttribute("data-scact"),add=b.getAttribute("data-scadd"),del=b.getAttribute("data-scdel");
+var ps=b.getAttribute("data-scpos");
+if(ps!==null){SCSEL=SCSEL===+ps?-1:+ps;scRender();return;}
+if(b.getAttribute("data-scposc")){SCSEL=-1;scRender();return;}
+if(b.getAttribute("data-scposx")&&SCSEL>=0){delete p.atk[SCSEL].x;delete p.atk[SCSEL].y;save();scRender();return;}
 if(tab){p.tab=tab;save();scRender();}
 else if(add==="atk"){p.atk.push({c:"",z:3,b:"H",t:"-",d:"",k:"#2a5bd7"});save();scRender();}
 else if(add==="set"){p.set.push({c:"K",d:"",k:"#2a5bd7"});save();scRender();}
@@ -6077,6 +6098,50 @@ else if(act==="reset"){ask("Bu sekmedeki değerler varsayılana dönsün mü?",f
 /* ---- MAÇ TUT: kod çözümleme ve maç motoru ---- */
 var SM_BALL="HMQTUNO",SM_EFF="#+!-/=",SM_CMP={AB:"ab",AD:"ad",SR:"sr"};
 function smNorm(s){s=String(s||"").trim().replace(/\s+/g," ");if(!s)return "";var c=s.charAt(0);return (c==="*"?"*":"a")+s.slice(1).toUpperCase();}
+/* ---- Ralli satırı (DataVolley tarzı kısa yazım) ----
+   Örnek: a13S55.6+ K1 9C18D.17D a6E a13V16.4B! a9D a6E a7XS8P.4D 2E 6V66.33B#
+   · Boşluk aksiyonları ayırır. Başında "a" yoksa aksiyon ev sahibinin (senin takımın), "a" varsa rakibin.
+   · Nokta, karşı takımın aynı topa yaptığı aksiyonu bağlar (servis.karşılama, atak.blok, atak.savunma); noktadan sonra "a" yazılmaz.
+   · Servis tipi yazılmazsa SM. Servisten sonra noktadan sonraki aksiyon karşılamadır (R yazmaya gerek yok).
+   · Atak: forma + atak kodu (profildeki, ör. XS, V1) + bitiş zonu + alt zon (A-D) ya da vuruş tipi (H/P/T) + sonuç.
+   · Tek başına setter call (ör. K1): o takımın pasörünün pas satırı olur.
+   · Sonuç yazılmazsa: noktanın karşısındaki sonuçtan bileşik kod tablosuyla bulunur, o da yoksa profildeki varsayılan.
+   Satır, motorun okuduğu tek aksiyonluk kodlara açılır (ör. a13SM- 5>5, *06R+). */
+function smIsLine(v){v=String(v||"").trim();if(!v)return false;if(/^\*/.test(v)||/>/.test(v))return false;if(/^a\s*(P|T|[CX]\s*\d)/i.test(v))return false;if(/^[*a][#+!\-\/=]?$/i.test(v))return false;if(/^a\d{1,2}$/i.test(v))return false;
+  return /\./.test(v)||/\s/.test(v)||/^(a)?\d{1,2}[A-Z]/i.test(v)||/^(a)?K[A-Z0-9]$/i.test(v);}
+function smRev(tab,v){/* bileşik tablo: karşı sonuçtan bu aksiyonun sonucu */if(!tab||!v)return null;var k=Object.keys(tab).filter(function(e){return (tab[e]||"").indexOf(v)>=0;});return k.length?k[0]:null;}
+function smExpand(line,P,setter){
+var out=[],atk={},set={},toks=String(line||"").trim().split(/\s+/).filter(Boolean),last=null;
+P.atk.forEach(function(a){if(a.c)atk[a.c.toUpperCase()]=a;});P.set.forEach(function(a){if(a.c)set[a.c.toUpperCase()]=a;});
+function code(o){var c=(o.t==="h"?"*":"a")+(o.no<10?"0":"")+o.no+o.sk+(o.ty||"")+(o.ef||"");if(o.cb)c+=" "+o.cb;if(o.sc)c+=" "+o.sc;if(o.z1!=null)c+=" "+(o.z0!=null?o.z0:"")+">"+o.z1+(o.zs||"");if(o.at)c+=" "+o.at;return c;}
+function part(x,t,prev){x=x.toUpperCase();var o={t:t,no:null,sk:null,ty:null,ef:null,cb:null,sc:null,z0:null,z1:null,zs:"",at:null},m;
+  if(!prev&&(set[x]||/^K[A-Z0-9]$/.test(x))&&!/^\d/.test(x)){var sn=setter&&setter[t];if(!sn)return {err:"Setter call "+x+": "+(t==="h"?"ev sahibi":"rakip")+" pasörü seçilmedi (set dizilişinde pasörü işaretle)"};o.no=+sn;o.sk="E";o.ty=(P.def.E||["H"])[0];o.sc=x.slice(0,2);return o;}
+  m=x.match(/^(\d{1,2})(.*)$/);if(!m)return {err:"Forma numarası eksik: "+x};o.no=+m[1];var r=m[2];
+  if(r.length>=2&&atk[r.slice(0,2)]&&!(prev&&"SREABDF".indexOf(r.charAt(0))>=0)){o.sk="A";o.cb=r.slice(0,2);o.z0=atk[o.cb].z||null;r=r.slice(2);
+    if(m=r.match(/^(\d)/)){o.z1=+m[1];r=r.slice(1);}if(m=r.match(/^([A-D])/)){o.zs=m[1];r=r.slice(1);}if(m=r.match(/^([HPT])/)){o.at=m[1];r=r.slice(1);}if(m=r.match(/^([#+!\-\/=])/)){o.ef=m[1];r=r.slice(1);}
+    if(r)return {err:"Atakta anlaşılmayan kısım: "+r+" ("+x+")"};return o;}
+  if(r&&"SREABDF".indexOf(r.charAt(0))>=0){o.sk=r.charAt(0);r=r.slice(1);}
+  else if(prev)o.sk=prev.sk==="S"?"R":prev.sk==="A"?"D":null;
+  if(!o.sk)return {err:"Skill harfi ya da atak kodu bulunamadı: "+x};
+  if(m=r.match(/^([HMQTUNO])/)){o.ty=m[1];r=r.slice(1);}
+  if(m=r.match(/^([#+!\-\/=])/)){o.ef=m[1];r=r.slice(1);}
+  if(o.sk==="S"&&!o.ty)o.ty="M";
+  if((o.sk==="S"||o.sk==="R")&&(m=r.match(/^(\d)(\d)?([A-D])?/))){if(m[2]){o.z0=+m[1];o.z1=+m[2];}else o.z1=+m[1];o.zs=m[3]||"";r=r.slice(m[0].length);}
+  if(o.sk==="E"&&r&&(set[r.slice(0,2)]||/^K[A-Z0-9]/.test(r))){o.sc=r.slice(0,2);r=r.slice(2);}
+  if(r)return {err:"Anlaşılmayan kısım: "+r+" ("+x+")"};return o;}
+for(var i=0;i<toks.length;i++){var tk=toks[i],t="h";
+  if(/^a/i.test(tk)){t="a";tk=tk.slice(1);}else if(tk.charAt(0)==="*")tk=tk.slice(1);
+  var ps=tk.split("."),a=part(ps[0],t,null);if(a.err)return {err:a.err};
+  if(ps.length>2)return {err:"Bir aksiyonda tek nokta olabilir: "+toks[i]};
+  var b=null;if(ps.length===2&&ps[1]){b=part(ps[1],t==="h"?"a":"h",a);if(b.err)return {err:b.err};
+    if(a.sk==="S"&&b.sk!=="R")return {err:"Servisten sonra noktadan sonraki aksiyon karşılama olmalı: "+toks[i]};
+    if(a.sk==="A"&&"BD".indexOf(b.sk)<0)return {err:"Ataktan sonra noktadan sonra blok (B) ya da savunma (D) gelir: "+toks[i]};
+    var tab=a.sk==="S"?P.comp.sr:b.sk==="B"?P.comp.ab:P.comp.ad,dB=(P.def[b.sk]||["H","+"]);
+    if(!b.ty)b.ty=dB[0];if(!b.ef&&a.ef){var f=(tab[a.ef]||"");b.ef=f?f.charAt(0):dB[1];}if(!b.ef)b.ef=dB[1];
+    if(!a.ef)a.ef=smRev(tab,b.ef);}
+  var dA=P.def[a.sk]||["H","+"];if(!a.ty)a.ty=dA[0];if(!a.ef)a.ef=dA[1];
+  out.push(code(a));if(b)out.push(code(b));}
+return {codes:out};}
 function smParse(s,P){
 s=String(s||"").trim();
 if(!s)return {err:"Kod boş"};
@@ -6159,9 +6224,11 @@ st.rally++;
 var a=st.sc[w==="h"?0:1],b=st.sc[w==="h"?1:0];
 if(a>=st.pts&&a-b>=2){st.ended=true;st.win=w;}
 }
-for(var i=0;i<S.codes.length;i++){
-var o=smParse(S.codes[i],P);
-if(o.err)return fail(i,o.err);
+var FL=[];S.codes.forEach(function(c,ci){if(smIsLine(c)){var ex=smExpand(c,P,S.st);if(ex.err)FL.push({i:ci,err:ex.err});else ex.codes.forEach(function(x){FL.push({i:ci,c:x});});}else FL.push({i:ci,c:c});});
+for(var fj=0;fj<FL.length;fj++){
+var i=FL[fj].i,cdx=FL[fj].c;if(FL[fj].err)return fail(i,FL[fj].err);
+var o=smParse(cdx,P);
+if(o.err)return fail(i,o.err+" ("+cdx+")");
 var t=o.t;
 if(o.k==="pt"){if(st.ended)return fail(i,"Set bitti");award(t,i);continue;}
 if(o.k==="to"){if(st.to[t]>=2&&P.ver.auto)return fail(i,"Bu sette 2 mola hakkı doldu");st.to[t]++;st.rows.push({k:"t",t:t,i:i});continue;}
@@ -6204,7 +6271,7 @@ st.ev.push(ae);st.rows.push({k:"c",auto:true,t:t,txt:"E"+d[0]+d[1],no:stn});
 }
 var ev={i:i,t:t,no:o.no,sk:o.sk,ty:o.ty,ef:o.ef,cb:o.cb,sc:o.sc,z0:o.z0,z1:o.z1,zs:o.zs,at:o.at,bl:o.bl,rally:st.rally,att:att,rot:{h:st.rot.h.slice(),a:st.rot.a.slice()},srv:st.srv};
 st.ev.push(ev);
-st.rows.push({k:"c",i:i,t:t,att:att,code:S.codes[i],no:o.no});
+st.rows.push({k:"c",i:i,t:t,att:att,code:cdx,no:o.no});
 if(att)continue;
 var w=P.win[o.sk]||["",""],pw=null;
 if(w[1]&&w[1].indexOf(o.ef)>=0)pw=t;else if(w[0]&&w[0].indexOf(o.ef)>=0)pw=other(t);
@@ -6278,12 +6345,12 @@ h+='<div class="smcts">'+smCourtHtml(M,"h",R.rot.h,R.srv,S)+smCourtHtml(M,"a",R.
 h+='<div class="lbl">Değişiklik: '+esc(M.h.name)+' '+R.subs.h+'/'+P.reg.subs+', '+esc(M.a.name)+' '+R.subs.a+'/'+P.reg.subs+' · Mola: '+R.to.h+'/2 - '+R.to.a+'/2</div>';
 var live=smView===last&&!R.ended&&!over;
 if(live){
-h+='<div class="qbox smcmd"><div class="row" style="align-items:center"><input id="smc" autocomplete="off" spellcheck="false" placeholder="'+(R.open?"ör. *12AH# XC 4>3D H2":"ör. *05SM# veya sadece *")+'" style="flex:1;min-width:220px;font:600 16px ui-monospace,Consolas,monospace"><button data-sma="send">Ekle</button><button data-sma="undo">Son kodu sil</button><button data-sma="pth">Sayı ev</button><button data-sma="pta">Sayı rakip</button><button data-sma="toh">Mola ev</button><button data-sma="toa">Mola rakip</button></div>';
+h+='<div class="qbox smcmd"><div class="row" style="align-items:center"><input id="smc" autocomplete="off" spellcheck="false" placeholder="'+(R.open?"ör. *12AH# XC 4>3D H2":"ralli satırı: a13S55.6+ K1 9C18D.17D a6E ...")+'" style="flex:1;min-width:220px;font:600 16px ui-monospace,Consolas,monospace"><button data-sma="send">Ekle</button><button data-sma="undo">Son kodu sil</button><button data-sma="pth">Sayı ev</button><button data-sma="pta">Sayı rakip</button><button data-sma="toh">Mola ev</button><button data-sma="toa">Mola rakip</button></div>';
 h+='<div class="lbl" id="smpv" style="min-height:20px;margin:6px 0 0">'+(R.open?"Ralli devam ediyor":"Sıradaki servis: "+(R.srv==="h"?esc(M.h.name):esc(M.a.name))+" #"+R.rot[R.srv][0])+'</div>';
 h+='<div class="lbl" id="smer" style="color:#b3261e;min-height:18px;margin:2px 0 0">'+esc(smMsg)+'</div>';
 if(smIns>=0)h+='<div class="lbl">Araya ekleniyor ('+(smIns)+'. koddan sonra) <button data-sma="insoff">İptal</button></div>';
 h+='<div class="smchips">'+P.atk.filter(function(a){return a.c;}).map(function(a){return '<button class="chp" data-sma="chip" data-v="'+esc(a.c)+'" title="'+esc(a.d)+'">'+esc(a.c)+'</button>';}).join("")+'<span style="width:10px"></span>'+P.set.filter(function(a){return a.c;}).map(function(a){return '<button class="chp" data-sma="chip" data-v="'+esc(a.c)+'" title="'+esc(a.d)+'">'+esc(a.c)+'</button>';}).join("")+'</div>';
-h+='<details class="smhelp"><summary>Kod yazımı</summary><div class="lbl" style="line-height:1.7"><b>*</b> ev sahibi, <b>a</b> rakip. Örnek: <b>*12AH# XC 4&gt;3D H2</b> = ev #12 atak, High top, #, atak kodu XC, 4. zondan 3D\'ye, güçlü vuruş, 2 blok.<br>Skill: S servis, R karşılama, E pas, A atak, B blok, D savunma, F freeball. Top tipi: H M Q T U N O. Sonuç: # + ! - / =. Top tipi ve sonuç yazılmazsa Genel sekmesindeki varsayılanlar kullanılır.<br>Servis: <b>*05SM#</b>, otomatik servis için sadece <b>*</b> veya <b>a</b> (+ sonuç, ör. <b>*#</b>) ya da <b>*05</b>.<br>Pas: <b>*02EQ+ K1</b>. Zon: <b>4&gt;3D</b>. Blok sayısı: <b>H2</b> (atak) veya <b>*07BH+ 2</b> (blok).<br>Sayı: <b>*P</b> / <b>aP</b>. Mola: <b>*T</b> / <b>aT</b>. Değişiklik: <b>*C05:12</b> (05 çıkar, 12 girer). Libero: <b>*X05:12</b> (sayılmaz).</div></details></div>';
+h+='<details class="smhelp" open><summary>Kod yazımı</summary><div class="lbl" style="line-height:1.7"><b>Ralli satırı (önerilen):</b> bütün ralliyi tek satırda yaz, aksiyonları boşlukla ayır. Örnek: <b>a13S55.6+ K1 9C18D.17D a6E a13V16.4B! a9D a6E a7XS8P.4D 2E 6V66.33B#</b><br>Başında <b>a</b> yoksa aksiyon ev sahibinin, <b>a</b> varsa rakibin. <b>Nokta</b> aynı topa karşı takımın aksiyonunu bağlar (servis.karşılama, atak.blok, atak.savunma); noktadan sonra a yazılmaz. Servis tipi yazılmazsa SM; servisten sonra noktadan sonraki aksiyon karşılamadır. Atak: forma + atak kodu + bitiş zonu + alt zon (A-D) ya da vuruş tipi (H/P/T) + sonuç (ör. <b>9C18D</b>, <b>a7XS8P</b>). Tek başına <b>K1</b>: pasörün pas satırı. Sonuç yazılmazsa noktanın karşısındaki sonuçtan bulunur (bileşik kod tablosu), o da yoksa profildeki varsayılan. Kodlar maçta seçili istatistikçi profiline göre okunur.<br><b>Tek aksiyon yazımı:</b> <b>*</b> ev sahibi, <b>a</b> rakip. Örnek: <b>*12AH# XC 4&gt;3D H2</b> = ev #12 atak, High top, #, atak kodu XC, 4. zondan 3D\'ye, güçlü vuruş, 2 blok.<br>Skill: S servis, R karşılama, E pas, A atak, B blok, D savunma, F freeball. Top tipi: H M Q T U N O. Sonuç: # + ! - / =. Top tipi ve sonuç yazılmazsa Genel sekmesindeki varsayılanlar kullanılır.<br>Servis: <b>*05SM#</b>, otomatik servis için sadece <b>*</b> veya <b>a</b> (+ sonuç, ör. <b>*#</b>) ya da <b>*05</b>.<br>Pas: <b>*02EQ+ K1</b>. Zon: <b>4&gt;3D</b>. Blok sayısı: <b>H2</b> (atak) veya <b>*07BH+ 2</b> (blok).<br>Sayı: <b>*P</b> / <b>aP</b>. Mola: <b>*T</b> / <b>aT</b>. Değişiklik: <b>*C05:12</b> (05 çıkar, 12 girer). Libero: <b>*X05:12</b> (sayılmaz).</div></details></div>';
 }
 if(!live)h+='<div class="lbl" id="smer" style="color:#b3261e;min-height:18px">'+esc(smMsg)+'</div>';
 h+=smRowsHtml(M,P,S,R,smView);
@@ -6341,7 +6408,9 @@ var root=$("hs-scoutm");if(!root)return;
 root.addEventListener("input",function(e){
 var t=e.target;
 if(t.id==="smc"){var M=smById(app.sm.open),P=smProfFor(M);var v=t.value;
-var pv=$("smpv");if(pv&&v.trim()){var o=smParse(v,P);pv.textContent=smDesc(o,P,M);pv.style.color=o.err?"#b3261e":"";}
+var pv=$("smpv");if(pv&&v.trim()){if(smIsLine(v)){var S0=M&&M.sets&&M.sets[M.sets.length-1],ex=smExpand(v,P,S0&&S0.st||{h:"P",a:"P"});
+  if(ex.err){pv.textContent=ex.err;pv.style.color="#b3261e";}else{pv.textContent=ex.codes.map(function(c){var o2=smParse(c,P);return smDesc(o2,P,M);}).join("  →  ");pv.style.color="";}}
+else{var o=smParse(v,P);pv.textContent=smDesc(o,P,M);pv.style.color=o.err?"#b3261e":"";}}
 smMsg="";var er=$("smer");if(er)er.textContent="";}
 else if(t.id==="smnhn")smNew.hn=t.value;else if(t.id==="smnan")smNew.an=t.value;
 });
