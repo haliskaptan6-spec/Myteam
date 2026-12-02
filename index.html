@@ -3364,6 +3364,7 @@ $("tmscq").innerHTML=q;
 var LP={};
 function libT(mk){var t=null;app.teams.forEach(function(x){if(x.type==="lib")t=x;});if(!t&&mk){t={id:"scoutlib",type:"lib",name:"Scout kütüphanesi",d:{items:[]},updated:Date.now()};app.teams.push(t);HS[t.id]=hsig(t);}return t;}
 function libItems(){var t=libT(false);return t?t.d.items:[];}
+function libToClubsOnce(){var t=libT(false);if(!t||t.d.clubsDone)return;t.d.clubsDone=1;var r=libToClubs(t.d.items);if(r.made.length||r.linked){t.updated=Date.now();save();}}
 function libAdd(files){
 var t=libT(true),n=0;files.forEach(function(f){if(f.err||!f.teams)return;
 var ex=t.d.items.filter(function(x){return x.name===f.name;})[0];
@@ -3415,7 +3416,7 @@ var t=e.target,ctx;
 if((ctx=t.getAttribute&&t.getAttribute("data-lpt"))){LP[ctx].team=t.value;LP[ctx].ids={};ctx==="rv"?rvRender():tmScRender();return;}
 if((ctx=t.getAttribute&&t.getAttribute("data-lpc"))){LP[ctx].ids[t.value]=t.checked?1:0;return;}
 if(t.id==="lbf"){var fl=Array.prototype.slice.call(t.files||[]),left=fl.length,out=[];if(!left)return;
-fl.forEach(function(f,i){var rd=new FileReader();rd.onload=function(){out[i]=rvParse(rd.result,f.name);out[i].raw=rd.result;if(--left===0){var bad=out.filter(function(o){return o.err;}).map(function(o){return o.name+": "+o.err;}),n=libAdd(out);rawKeep(out);$("lbm").textContent=n+" scout eklendi"+(out.length-bad.length-n>0?", "+(out.length-bad.length-n)+" tanesi zaten vardı (dosyası saklandı, İndir kullanılabilir)":"")+(bad.length?" | "+bad.join(" | "):"");save();try{if((localStorage.getItem(KEY2)||"").length<JSON.stringify(app).length-50)$("lbm").textContent="UYARI: tarayıcı depolaması doldu, son yüklenenler kaydedilemedi. Eski scoutlardan sil veya yedek al.";}catch(er){}lbRender();}};rd.readAsArrayBuffer(f);});t.value="";}
+fl.forEach(function(f,i){var rd=new FileReader();rd.onload=function(){out[i]=rvParse(rd.result,f.name);out[i].raw=rd.result;if(--left===0){var bad=out.filter(function(o){return o.err;}).map(function(o){return o.name+": "+o.err;}),n=libAdd(out);rawKeep(out);var tc=libToClubs(out);$("lbm").textContent=n+" scout eklendi"+(out.length-bad.length-n>0?", "+(out.length-bad.length-n)+" tanesi zaten vardı (dosyası saklandı, İndir kullanılabilir)":"")+(tc.made.length?" · TAKIMLAR'a yeni takım: "+tc.made.join(", "):"")+(tc.linked?" · "+tc.linked+" maç takımlara bağlandı":"")+(bad.length?" | "+bad.join(" | "):"");save();try{if((localStorage.getItem(KEY2)||"").length<JSON.stringify(app).length-50)$("lbm").textContent="UYARI: tarayıcı depolaması doldu, son yüklenenler kaydedilemedi. Eski scoutlardan sil veya yedek al.";}catch(er){}lbRender();}};rd.readAsArrayBuffer(f);});t.value="";}
 });
 document.addEventListener("input",function(e){if(e.target.id==="lbq")lbRender();});
 var RAWDB=null;
@@ -4545,6 +4546,21 @@ if(SD.stop==null||this.currentTime<SD.stop)return;SD.stop=null;
 if(SD.auto&&SD.cur+1<SD.list.length)sdPlay(SD.cur+1);else{this.pause();if(SD.auto){SD.auto=false;var ab=$("sdall");if(ab)ab.textContent="Hepsini oynat";}}
 });
 })();
+/* SCOUTLAR'a eklenen scouttaki iki takım TAKIMLAR'a otomatik geçer: takım yoksa açılır, kadro eklenir, maç takımın scout listesine bağlanır */
+function libToClubs(files){var made=[],linked=0,keepRV=RV,keepMsg=rvMsg,keepRender=rvRender;
+rvRender=function(){}; /* arka planda çalışırken karşılama ekranı çizilmesin */
+try{files.forEach(function(f){if(!f||f.err||!f.teams)return;
+  f.teams.forEach(function(nm,ti){nm=String(nm||"").trim();if(!nm||/\ufffd/.test(nm))return;
+    var c=clubByName(nm);if(!c){c=newClub(nm.slice(0,40));app.teams.push(c);made.push(c.name);}
+    var pp=(f.pls&&f.pls[ti])||{};Object.keys(pp).forEach(function(no){var q=pp[no],ex=null;c.players.forEach(function(x){if(x.no===no)ex=x;});
+      if(ex){if(!ex.first&&!ex.last){ex.first=q.fn||"";ex.last=q.ln||"";}if(q.pos==="L"&&!ex.pos)ex.pos="L";}
+      else c.players.push(plFix({no:no,code:"",first:q.fn||"",last:q.ln||"",pos:q.pos==="L"?"L":""}));});
+    c.players.sort(function(a,b){return (+a.no||999)-(+b.no||999);});
+    if(!c.sc)c.sc={};rvFix(c.sc);var key=f.name+"|"+rvNorm(nm);
+    if(!c.sc.m.some(function(m){return m.k===key;})){RV={name:c.name,d:c.sc,club:c,updated:0};rvApply([f],nm);linked++;}
+    c.updated=Date.now();});});
+}finally{RV=keepRV;rvMsg=keepMsg;rvRender=keepRender;}
+return {made:made,linked:linked};}
 function tmScUse(files,tn){
 RV={name:CL.name,d:tmScD(),club:CL,updated:0};rvPend=null;
 var old=$("rvmain");
@@ -5633,6 +5649,7 @@ $("tmcnt").textContent=CL.players.length+" oyuncu";
 tmScRender();
 }
 function homeRender(){
+try{libToClubsOnce();}catch(x){}
 var hs=app.hs||"sheets",keys=["matches","teams","season","sheets","video","convert","scout","scoutm","scoutlib","pa","vm","ta","pr"];
 if(["sheets","teams","scoutlib","pa","vm","ta","pr","video","convert","scout"].indexOf(hs)<0)hs="sheets";
 if(hs!=="vm"&&typeof vmLeave==="function")vmLeave();
