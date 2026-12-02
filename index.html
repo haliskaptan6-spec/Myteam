@@ -541,6 +541,9 @@ main{max-width:none!important}
 }
 .sctbl{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.scr,.schd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.schd{font-size:12px;opacity:.7}.schd span{min-width:48px}.scr input,.scr select{min-width:0}.scsym{width:20px;font-weight:700;font-size:16px;text-align:center}.scsk{width:90px;font-weight:600}.scl{display:flex;gap:8px;align-items:center;margin:6px 0}.sctabs button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}.scgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.scr select{width:122px}.scr select[data-sc$=".z"]{width:56px}.scr input[type=color]{width:34px;height:30px;padding:0}
 .smsb{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.smsb b{display:block;font-size:44px;line-height:1.1}.smsb span{font-weight:600}.smmid{font-weight:700;letter-spacing:.15em}.smmid small{display:block;font-weight:400;letter-spacing:0;opacity:.7}.smcts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.smvbox{margin-bottom:10px}.smvph{aspect-ratio:16/9;width:100%;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.smvnone{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;color:#c9d6e8;padding:20px;max-width:420px}.smvnone b{font-size:18px}
+.smtm{font:600 12px ui-monospace,Consolas,monospace;padding:2px 6px;min-height:0;margin-right:6px;border-color:var(--accent);color:var(--accent)}
 .smlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,560px);gap:16px;align-items:start;margin-top:10px}
 .smR{position:sticky;top:10px}.smRl{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;max-height:calc(100vh - 380px);min-height:220px;overflow:auto}
 .smfield{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px}.smfn{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;font-size:14px}
@@ -6314,8 +6317,16 @@ var el=$("sm-body");if(!el)return;
 var M=app.sm.open?smById(app.sm.open):null;
 if(!M){app.sm.open=null;el.innerHTML=smListHtml();smBindList();return;}
 el.innerHTML=smMatchHtml(M);
+var ph=$("smvph");if(ph)ph.appendChild(smVidEl());
 var inp=$("smc");if(inp&&smEdit<0)inp.focus();
 }
+/* ---- Maç videosu: kod yazdıkça videonun o anki süresi koda yazılır; listedeki süreye basınca video oraya gider ----
+   Video elemanı her çizimde yeniden yaratılmaz, aynı eleman yeni yerine taşınır (oynatma kesilmez). */
+var SMV={v:null,url:null,name:"",t0:null};
+function smVidEl(){if(SMV.v)return SMV.v;var v=document.createElement("video");v.id="smvid";v.controls=true;v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;height:100%;display:block;background:#000;border-radius:10px";SMV.v=v;return v;}
+function smVT(){var v=SMV.v;return v&&SMV.url&&v.readyState>0?Math.round(v.currentTime*10)/10:null;}
+function smTm(t){if(t==null)return "";t=Math.max(0,t);var m=Math.floor(t/60),s=Math.floor(t%60);return m+":"+(s<10?"0":"")+s;}
+function smSeek(t,play){var v=SMV.v;if(!v||!SMV.url||t==null)return;try{v.currentTime=Math.max(0,t);if(play){var p=v.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}}
 function smListHtml(){
 var C=clubsSorted(),n=smNew;
 if(!n.date)n.date=smToday();
@@ -6354,10 +6365,11 @@ var needNew=!n||(cur&&cur.ended&&!over);
 if(over&&cur&&cur.ended)h+='<div class="qbox" style="margin:8px 0"><b>Maç bitti: '+(D.w.h>D.w.a?esc(M.h.name):esc(M.a.name))+' kazandı ('+D.w.h+'-'+D.w.a+')</b><div class="lbl">'+smSetsHtml(M,P)+'</div></div>';
 if(needNew)h+=smNewSetHtml(M,P,n);
 if(R&&!(needNew&&smView===last&&false)){
-var h0=h;h='';var rt='<div class="smR">'+smFieldHtml(M,R,S)+'<div class="lbl" style="margin:6px 0 10px">Değişiklik: '+esc(M.h.name)+' '+R.subs.h+'/'+P.reg.subs+', '+esc(M.a.name)+' '+R.subs.a+'/'+P.reg.subs+' · Mola: '+R.to.h+'/2 - '+R.to.a+'/2</div>';
+var h0=h;h='<div class="smvbox"><div id="smvph" class="smvph">'+(SMV.url?'':'<div class="smvnone"><b>Maç videosu</b><span>Videoyu seç; kod yazmaya başladığın andaki video süresi koda yazılır, listedeki süreye basınca video oraya gider.</span><button data-sma="vpick">Video seç</button></div>')+'</div>'
+ +'<div class="row" style="margin-top:6px;align-items:center"><button data-sma="vpick">'+(SMV.url?"Videoyu değiştir":"Video seç")+'</button><input type="file" id="smvf" accept="video/*" hidden><button data-sma="vback" title="Ctrl + ←">⏪ 3 sn</button><button data-sma="vplay" title="Ctrl + Boşluk">⏯ Oynat / durdur</button><button data-sma="vfwd" title="Ctrl + →">3 sn ⏩</button><label class="lbl" style="margin:0">Hız <select id="smvr">'+[0.5,0.75,1,1.25,1.5,2].map(function(r){return '<option value="'+r+'"'+((SMV.v?SMV.v.playbackRate:1)===r?" selected":"")+'>'+r+'x</option>';}).join("")+'</select></label><span class="lbl" style="margin:0 0 0 auto">'+esc(SMV.name||(M.vname?"Son kullanılan: "+M.vname:"Video seçilmedi"))+'</span></div></div>';var rt='<div class="smR">'+smFieldHtml(M,R,S)+'<div class="lbl" style="margin:6px 0 10px">Değişiklik: '+esc(M.h.name)+' '+R.subs.h+'/'+P.reg.subs+', '+esc(M.a.name)+' '+R.subs.a+'/'+P.reg.subs+' · Mola: '+R.to.h+'/2 - '+R.to.a+'/2</div>';
 var live=smView===last&&!R.ended&&!over;
 if(live){
-h+='<div class="qbox smcmd"><div class="row" style="align-items:center"><input id="smc" autocomplete="off" spellcheck="false" placeholder="'+(R.open?"ör. *12AH# XC 4>3D H2":"ralli satırı: a13S55.6+ K1 9C18D.17D a6E ...")+'" style="flex:1;min-width:220px;font:600 16px ui-monospace,Consolas,monospace"><button data-sma="send">Ekle</button><button data-sma="undo">Son kodu sil</button><button data-sma="pth">Sayı ev</button><button data-sma="pta">Sayı rakip</button><button data-sma="toh">Mola ev</button><button data-sma="toa">Mola rakip</button></div>';
+h+='<div class="qbox smcmd"><div class="row" style="align-items:center"><input id="smc" autocomplete="off" spellcheck="false" placeholder="'+(R.open?"ralli devam ediyor: a13V16.4B! a9D a6E ...":"ralli satırı: a13S55.6+ K1 9C18D.17D a6E ...")+'" style="flex:1;min-width:220px;font:600 16px ui-monospace,Consolas,monospace"><button data-sma="send">Ekle</button><button data-sma="undo">Son kodu sil</button><button data-sma="pth">Sayı ev</button><button data-sma="pta">Sayı rakip</button><button data-sma="toh">Mola ev</button><button data-sma="toa">Mola rakip</button></div>';
 h+='<div class="lbl" id="smpv" style="min-height:20px;margin:6px 0 0">'+(R.open?"Ralli devam ediyor":"Sıradaki servis: "+(R.srv==="h"?esc(M.h.name):esc(M.a.name))+" #"+R.rot[R.srv][0])+'</div>';
 h+='<div class="lbl" id="smer" style="color:#b3261e;min-height:18px;margin:2px 0 0">'+esc(smMsg)+'</div>';
 if(smIns>=0)h+='<div class="lbl">Araya ekleniyor ('+(smIns)+'. koddan sonra) <button data-sma="insoff">İptal</button></div>';
@@ -6388,7 +6400,7 @@ if(r.k==="c"){
 var code=r.auto?(r.t==="h"?"*":"a")+(r.no<10?"0":"")+r.no+r.txt:r.code,ed=!r.auto&&smEdit===r.i;
 var cls="smrow "+(r.t==="h"?"hm":"aw")+(r.att?" att":"")+(r.auto?" auto":"");
 if(ed)out+='<div class="'+cls+'"><input id="smed" value="'+esc(code)+'" style="font:600 15px ui-monospace,Consolas,monospace;width:240px"><button data-sma="edok" data-i="'+r.i+'">Tamam</button><button data-sma="edno">İptal</button></div>';
-else out+='<div class="'+cls+'"><code>'+esc(code)+'</code><span class="smnm">'+esc(smPlName(M,r.t,r.no!=null?r.no:parseInt(code.slice(1),10)))+(r.auto?" · otomatik pas":(r.no!=null&&!/^.\d/.test(r.code)?" · #"+r.no:""))+(r.att?" · bağlı":"")+'</span>'+(r.auto?"":'<span class="smact"><button data-sma="ed" data-i="'+r.i+'">✎</button><button data-sma="ins" data-i="'+r.i+'" title="Bundan sonra araya kod ekle">＋</button><button data-sma="del" data-i="'+r.i+'">✕</button></span>')+'</div>';
+else out+='<div class="'+cls+'">'+(!r.auto&&S&&S.vt&&S.vt[r.i]!=null?'<button class="smtm" data-sma="seek" data-i="'+r.i+'" title="Videoyu bu ana götür">'+smTm(S.vt[r.i])+'</button>':'')+'<code>'+esc(code)+'</code><span class="smnm">'+esc(smPlName(M,r.t,r.no!=null?r.no:parseInt(code.slice(1),10)))+(r.auto?" · otomatik pas":(r.no!=null&&!/^.\d/.test(r.code)?" · #"+r.no:""))+(r.att?" · bağlı":"")+'</span>'+(r.auto?"":'<span class="smact"><button data-sma="ed" data-i="'+r.i+'">✎</button><button data-sma="ins" data-i="'+r.i+'" title="Bundan sonra araya kod ekle">＋</button><button data-sma="del" data-i="'+r.i+'">✕</button></span>')+'</div>';
 }else if(r.k==="p"){
 out+='<div class="smpt">Sayı: '+esc(r.w==="h"?M.h.name:M.a.name)+' · '+r.sc[0]+' - '+r.sc[1]+(r.so?" · sideout":"")+'</div>';
 }else if(r.k==="s"){
@@ -6403,24 +6415,25 @@ return out;
 function smSubmit(M,str,ins){
 var P=smProfFor(M),n=M.sets.length,S=M.sets[n-1];
 var c=smNorm(str);if(!c)return;
-var codes=S.codes.slice();
-if(ins>=0)codes.splice(ins,0,c);else codes.push(c);
+var codes=S.codes.slice(),vt=(S.vt||[]).slice();while(vt.length<S.codes.length)vt.push(null);
+var tt=SMV.t0!=null?SMV.t0:smVT();
+if(ins>=0){codes.splice(ins,0,c);vt.splice(ins,0,tt);}else{codes.push(c);vt.push(tt);}
 var T={lu:S.lu,srv:S.srv,st:S.st,lib:S.lib,n:S.n,codes:codes};
 var r=smReplay(T,P,M,n);
 if(r.err){smMsg=r.err.msg+(r.err.i!==codes.length-1&&ins<0?" (kod "+(r.err.i+1)+")":"");smRender();return false;}
-S.codes=codes;M.updated=Date.now();smMsg="";if(ins>=0)smIns=ins+1;save();smRender();return true;
+S.codes=codes;S.vt=vt;SMV.t0=null;M.updated=Date.now();smMsg="";if(ins>=0)smIns=ins+1;save();smRender();return true;
 }
-function smChange(M,vi,codes){
+function smChange(M,vi,codes,vt){
 var P=smProfFor(M),S=M.sets[vi];
 var r=smReplay({lu:S.lu,srv:S.srv,st:S.st,lib:S.lib,n:S.n,codes:codes},P,M,vi+1);
 if(r.err){smMsg="Değişiklik yapılamadı: kod "+(r.err.i+1)+" — "+r.err.msg;smRender();return false;}
-S.codes=codes;M.updated=Date.now();smMsg="";save();smRender();return true;
+S.codes=codes;if(vt)S.vt=vt;M.updated=Date.now();smMsg="";save();smRender();return true;
 }
 (function(){
 var root=$("hs-scoutm");if(!root)return;
 root.addEventListener("input",function(e){
 var t=e.target;
-if(t.id==="smc"){var M=smById(app.sm.open),P=smProfFor(M);var v=t.value;
+if(t.id==="smc"){var M=smById(app.sm.open),P=smProfFor(M);var v=t.value;if(!v.trim())SMV.t0=null;else if(SMV.t0==null)SMV.t0=smVT();
 var pv=$("smpv");if(pv&&v.trim()){if(smIsLine(v)){var S0=M&&M.sets&&M.sets[M.sets.length-1],ex=smExpand(v,P,S0&&S0.st||{h:"P",a:"P"});
   if(ex.err){pv.textContent=ex.err;pv.style.color="#b3261e";}else{pv.textContent=ex.codes.map(function(c){var o2=smParse(c,P);return smDesc(o2,P,M);}).join("  →  ");pv.style.color="";}}
 else{var o=smParse(v,P);pv.textContent=smDesc(o,P,M);pv.style.color=o.err?"#b3261e":"";}}
@@ -6433,7 +6446,11 @@ if(t.id==="smnh"){smNew.h=t.value;var c=clubById(t.value);if(c){smNew.hn=c.name;
 else if(t.id==="smna"){smNew.a=t.value;var c2=clubById(t.value);if(c2){smNew.an=c2.name;$("smnan").value=c2.name;}}
 else if(t.id==="smnp")smNew.prof=t.value;else if(t.id==="smnd")smNew.date=t.value;
 });
+root.addEventListener("change",function(e){var t=e.target;
+if(t.id==="smvf"){var f=t.files&&t.files[0];t.value="";if(!f)return;if(SMV.url)try{URL.revokeObjectURL(SMV.url);}catch(x){}SMV.url=URL.createObjectURL(f);SMV.name=f.name;var v=smVidEl();v.src=SMV.url;var M=smById(app.sm.open);if(M){M.vname=f.name;save();}smRender();return;}
+if(t.id==="smvr"&&SMV.v){SMV.v.playbackRate=+t.value||1;}});
 root.addEventListener("keydown",function(e){
+if(e.ctrlKey&&SMV.url&&SMV.v&&(e.code==="Space"||e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();var vv=SMV.v;if(e.code==="Space"){if(vv.paused)vv.play();else vv.pause();}else vv.currentTime=Math.max(0,vv.currentTime+(e.key==="ArrowLeft"?-3:3));return;}
 if(e.key==="Enter"){
 var t=e.target,M=smById(app.sm.open);if(!M)return;
 if(t.id==="smc"){e.preventDefault();var v=t.value;if(v.trim()&&smSubmit(M,v,smIns)!==false)t.value="";}
@@ -6456,14 +6473,19 @@ else if(a==="back"){app.sm.open=null;smEdit=-1;smIns=-1;save();smRender();}
 else if(!M)return;
 else if(a==="view"){smView=i;smEdit=-1;smMsg="";smRender();}
 else if(a==="send"){var inp=$("smc");if(inp&&inp.value.trim()&&smSubmit(M,inp.value,smIns)!==false)inp.value="";}
-else if(a==="undo"){var S=M.sets[M.sets.length-1];if(S.codes.length){var cc=S.codes.slice(0,-1);smChange(M,M.sets.length-1,cc);}}
+else if(a==="undo"){var S=M.sets[M.sets.length-1];if(S.codes.length){var cc=S.codes.slice(0,-1);smChange(M,M.sets.length-1,cc,(S.vt||[]).slice(0,S.codes.length-1));}}
 else if(a==="pth")smSubmit(M,"*P",smIns);else if(a==="pta")smSubmit(M,"aP",smIns);
 else if(a==="toh")smSubmit(M,"*T",smIns);else if(a==="toa")smSubmit(M,"aT",smIns);
 else if(a==="chip"){var c=$("smc");c.value=(c.value+" "+b.getAttribute("data-v")).replace(/^\s+/,"");c.focus();c.dispatchEvent(new Event("input",{bubbles:true}));}
 else if(a==="ed"){smEdit=i;smRender();var ie=$("smed");if(ie)ie.focus();}
 else if(a==="edno"){smEdit=-1;smRender();}
 else if(a==="edok"){var nv=smNorm($("smed").value),cd=M.sets[smView].codes.slice();if(!nv){smEdit=-1;smRender();return;}cd[i]=nv;if(smChange(M,smView,cd))smEdit=-1;}
-else if(a==="del"){var cd2=M.sets[smView].codes.slice();cd2.splice(i,1);smChange(M,smView,cd2);}
+else if(a==="del"){var cd2=M.sets[smView].codes.slice(),vt2=(M.sets[smView].vt||[]).slice();cd2.splice(i,1);vt2.splice(i,1);smChange(M,smView,cd2,vt2);}
+else if(a==="seek"){var tv=(M.sets[smView].vt||[])[i];smSeek(tv-2,true);}
+else if(a==="vpick"){$("smvf").click();}
+else if(a==="vplay"){var vv=SMV.v;if(vv&&SMV.url){if(vv.paused)vv.play();else vv.pause();}}
+else if(a==="vback"){var vb=SMV.v;if(vb&&SMV.url)vb.currentTime=Math.max(0,vb.currentTime-3);}
+else if(a==="vfwd"){var vf=SMV.v;if(vf&&SMV.url)vf.currentTime+=3;}
 else if(a==="ins"){smIns=i+1;smRender();}
 else if(a==="insoff"){smIns=-1;smRender();}
 else if(a==="startset"){
