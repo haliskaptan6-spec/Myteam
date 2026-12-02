@@ -544,7 +544,8 @@ main{max-width:none!important}
 .smvbox{margin-bottom:10px}.smvph{aspect-ratio:16/9;width:100%;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .smvnone{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;color:#c9d6e8;padding:20px;max-width:420px}.smvnone b{font-size:18px}
 .smtm{font:600 12px ui-monospace,Consolas,monospace;padding:2px 6px;min-height:0;margin-right:6px;border-color:var(--accent);color:var(--accent)}
-#sm-body button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.smng{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.smnl{display:flex;flex-direction:column}.smnl input,.smnl select{width:100%}.smn2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;margin-top:12px}.smnst{display:grid;grid-template-columns:150px 1fr 1fr;gap:6px;align-items:center;margin-top:10px}.smnst input{min-width:0}.smnro{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;margin-top:8px;max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}.smnro label{display:flex;gap:6px;align-items:center;font-size:14px}
+#sm-body button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.smrow{flex-wrap:wrap}.smdt{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;font-size:11px;margin:2px 0 1px}.smdt>*{border:1px solid var(--line);border-radius:5px;padding:0 6px;line-height:18px;opacity:.9}.smdt b{color:var(--accent);border-color:var(--accent)}
+.smng{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.smnl{display:flex;flex-direction:column}.smnl input,.smnl select{width:100%}.smn2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;margin-top:12px}.smnst{display:grid;grid-template-columns:150px 1fr 1fr;gap:6px;align-items:center;margin-top:10px}.smnst input{min-width:0}.smnro{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;margin-top:8px;max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}.smnro label{display:flex;gap:6px;align-items:center;font-size:14px}
 .smlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,560px);gap:16px;align-items:start;margin-top:10px}
 .smR{position:sticky;top:10px}.smRl{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;max-height:calc(100vh - 380px);min-height:220px;overflow:auto}
 .smfield{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px}.smfn{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;font-size:14px}
@@ -6448,14 +6449,28 @@ if(n>=reg.sets-0&&false)sv="h";
 return '<div class="qbox" style="margin:8px 0"><h3>Set '+(n+1)+' başlangıç dizilişi</h3><div class="scgrid"><div><b>'+esc(M.h.name)+'</b><div class="smlug">'+inputs("h")+'</div><label class="smlb">Pasör #<input data-smst="h" value="'+(prev&&prev.st?prev.st.h:"")+'" maxlength="2"></label><label class="smlb">Libero # (virgülle)<input data-smlb="h" value="'+(prev&&prev.lib?prev.lib.h.join(","):"")+'"></label></div><div><b>'+esc(M.a.name)+'</b><div class="smlug">'+inputs("a")+'</div><label class="smlb">Pasör #<input data-smst="a" value="'+(prev&&prev.st?prev.st.a:"")+'" maxlength="2"></label><label class="smlb">Libero # (virgülle)<input data-smlb="a" value="'+(prev&&prev.lib?prev.lib.a.join(","):"")+'"></label></div></div>'
 +'<div class="row" style="margin-top:8px;align-items:center"><span class="lbl" style="margin:0">İlk servis</span><select id="smsrv"><option value="h"'+(sv==="h"?" selected":"")+'>'+esc(M.h.name)+'</option><option value="a"'+(sv==="a"?" selected":"")+'>'+esc(M.a.name)+'</option></select><button data-sma="startset">Seti başlat</button></div><div class="lbl" id="smer2" style="color:#b3261e"></div><div class="lbl">Pozisyon 1 servis atan oyuncudur. Dizilişi sahaya bakarak sağ arka (1), sağ ön (2), orta ön (3), sol ön (4), sol arka (5), orta arka (6) şeklinde yaz.</div></div>';
 }
+/* Kod listesinde her kodun altında ayrıntı: skor, skill, top tipi, sonuç, kombinasyon / setter call, zonlar, vuruş, blok */
+var SM_TYN={H:"yüksek",M:"yarım",Q:"quick",T:"gergin",U:"süper",N:"hızlı",O:"diğer"},SM_EFN={"#":"mükemmel","+":"iyi","!":"orta","-":"zayıf","/":"kötü","=":"hata"},SM_EFK={"#":"#1f9d55","+":"#5cb85c","!":"#c9a227","-":"#e07b24","/":"#d9534f","=":"#b3261e"};
+function smDetail(o,P,sc){if(!o||o.err||!o.sk)return "";
+var SKN2={S:"Servis",R:"Karşılama",E:"Pas",A:"Atak",B:"Blok",D:"Savunma",F:"Freeball"},c=[];
+c.push('<span>'+sc[0]+'-'+sc[1]+'</span>');c.push('<b>'+SKN2[o.sk]+'</b>');
+if(o.ty)c.push('<span>'+o.ty+' · '+(SM_TYN[o.ty]||"")+'</span>');
+if(o.ef)c.push('<span style="border-color:'+SM_EFK[o.ef]+';color:'+SM_EFK[o.ef]+'">'+esc(o.ef)+' '+SM_EFN[o.ef]+'</span>');
+if(o.cb){var nm="";P.atk.forEach(function(q){if(q.c&&q.c.toUpperCase()===o.cb)nm=q.d;});c.push('<span>'+esc(o.cb)+(nm?" · "+esc(nm):"")+'</span>');}
+if(o.sc){var n2="";P.set.forEach(function(q){if(q.c&&q.c.toUpperCase()===o.sc)n2=q.d;});c.push('<span>'+esc(o.sc)+(n2?" · "+esc(n2):"")+'</span>');}
+if(o.z0!=null||o.z1!=null)c.push('<span>zon '+(o.z0!=null?o.z0:"?")+' → '+(o.z1!=null?o.z1+(o.zs||""):"?")+'</span>');
+if(o.sk==="A"&&o.at)c.push('<span>'+({H:"güçlü",P:"yumuşak",T:"tip"}[o.at])+'</span>');
+if(o.bl!=null)c.push('<span>'+o.bl+' blok</span>');
+return '<div class="smdt">'+c.join("")+'</div>';}
 function smRowsHtml(M,P,S,R,vi){
-var out='<div class="smlist">',rn=0;
+var out='<div class="smlist">',rn=0,run=[0,0];
+R.rows.forEach(function(r){r.bsc=run.slice();if(r.k==="p")run=r.sc.slice();});
 R.rows.slice().reverse().forEach(function(r){
 if(r.k==="c"){
 var code=r.auto?(r.t==="h"?"*":"a")+(r.no<10?"0":"")+r.no+r.txt:r.code,ed=!r.auto&&smEdit===r.i;
 var cls="smrow "+(r.t==="h"?"hm":"aw")+(r.att?" att":"")+(r.auto?" auto":"");
 if(ed)out+='<div class="'+cls+'"><input id="smed" value="'+esc(code)+'" style="font:600 15px ui-monospace,Consolas,monospace;width:240px"><button data-sma="edok" data-i="'+r.i+'">Tamam</button><button data-sma="edno">İptal</button></div>';
-else out+='<div class="'+cls+'">'+(!r.auto&&S&&S.vt&&S.vt[r.i]!=null?'<button class="smtm" data-sma="seek" data-i="'+r.i+'" title="Videoyu bu ana götür">'+smTm(S.vt[r.i])+'</button>':'')+'<code>'+esc(code)+'</code><span class="smnm">'+esc(smPlName(M,r.t,r.no!=null?r.no:parseInt(code.slice(1),10)))+(r.auto?" · otomatik pas":(r.no!=null&&!/^.\d/.test(r.code)?" · #"+r.no:""))+(r.att?" · bağlı":"")+'</span>'+(r.auto?"":'<span class="smact"><button data-sma="ed" data-i="'+r.i+'">✎</button><button data-sma="ins" data-i="'+r.i+'" title="Bundan sonra araya kod ekle">＋</button><button data-sma="del" data-i="'+r.i+'">✕</button></span>')+'</div>';
+else out+='<div class="'+cls+'">'+(!r.auto&&S&&S.vt&&S.vt[r.i]!=null?'<button class="smtm" data-sma="seek" data-i="'+r.i+'" title="Videoyu bu ana götür">'+smTm(S.vt[r.i])+'</button>':'')+'<code>'+esc(code)+'</code><span class="smnm">'+esc(smPlName(M,r.t,r.no!=null?r.no:parseInt(code.slice(1),10)))+(r.auto?" · otomatik pas":(r.no!=null&&!/^.\d/.test(r.code)?" · #"+r.no:""))+(r.att?" · bağlı":"")+'</span>'+(r.auto?"":'<span class="smact"><button data-sma="ed" data-i="'+r.i+'">✎</button><button data-sma="ins" data-i="'+r.i+'" title="Bundan sonra araya kod ekle">＋</button><button data-sma="del" data-i="'+r.i+'">✕</button></span>')+smDetail(smParse(code,P),P,r.bsc)+'</div>';
 }else if(r.k==="p"){
 out+='<div class="smpt">Sayı: '+esc(r.w==="h"?M.h.name:M.a.name)+' · '+r.sc[0]+' - '+r.sc[1]+(r.so?" · sideout":"")+'</div>';
 }else if(r.k==="s"){
