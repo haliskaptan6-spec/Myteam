@@ -5942,7 +5942,7 @@ if(all||only==="reg")p.reg={pl:6,roster:14,subs:6,sets:5,pts:25,last:15,inv8:fal
 }
 function scFix(){
 if(!app.sc||!Array.isArray(app.sc.profs)||!app.sc.profs.length){var p=scDefProf("Varsayılan");app.sc={cur:p.id,profs:[p]};}
-app.sc.profs.forEach(function(p){["comp","win","eff","idx","gen","reg"].forEach(function(k){if(!p[k])scDefTables(p,k);});if(!p.def)scDefTables(p,"gen");if(!p.adv)scDefTables(p,"gen");if(!p.ver)scDefTables(p,"gen");if(!p.atk)p.atk=[];if(!p.set)p.set=[];if(!p.tab)p.tab="atk";});
+app.sc.profs.forEach(function(p){["comp","win","eff","idx","gen","reg"].forEach(function(k){if(!p[k])scDefTables(p,k);});if(!p.def)scDefTables(p,"gen");if(!p.adv)scDefTables(p,"gen");if(!p.ver)scDefTables(p,"gen");if(!p.atk)p.atk=[];if(!p.set)p.set=[];if(!Array.isArray(p.keys))p.keys=[];if(!p.tab)p.tab="atk";});
 if(!scProf())app.sc.cur=app.sc.profs[0].id;
 if(!app.sc.main||!app.sc.profs.some(function(q){return q.id===app.sc.main;}))app.sc.main=app.sc.profs[0].id;
 }
@@ -5966,7 +5966,7 @@ function trA(x,code){if(!x||!code)return code;var T=scTr(libProf(x));return T&&T
 function trC(x,code){if(!x||!code)return code;var T=scTr(libProf(x));return T&&T.c[code]?T.c[code]:code;}
 function scProf(){var s=app.sc;if(!s)return null;for(var i=0;i<s.profs.length;i++)if(s.profs[i].id===s.cur)return s.profs[i];return null;}
 function scOpt(v,cur,arr){return arr.map(function(a){var val=Array.isArray(a)?a[0]:a,lb=Array.isArray(a)?a[1]:a;return '<option value="'+esc(val)+'"'+(String(val)===String(cur)?" selected":"")+'>'+esc(lb)+'</option>';}).join("");}
-var SC_TABS=[["atk","Atak kodları"],["set","Setter call"],["comp","Bileşik kod"],["win","Sayı / sideout"],["eff","Etkinlik"],["idx","Index"],["gen","Genel"],["reg","Regülasyon"]];
+var SC_TABS=[["atk","Atak kodları"],["set","Setter call"],["comp","Bileşik kod"],["win","Sayı / sideout"],["eff","Etkinlik"],["idx","Index"],["gen","Genel"],["reg","Regülasyon"],["key","Klavye"]];
 var SC_BALL=[["H","H · High"],["M","M · Medium"],["Q","Q · Quick"],["T","T · Tense"],["U","U · Super"],["N","N · Fast"],["O","O · Other"]];
 var SC_TGT=[["-","- (yok)"],["F","F · Front"],["B","B · Back"],["C","C · Center"],["P","P · Pipe"],["S","S · Setter"]];
 function scInp(path,val,w,extra){return '<input data-sc="'+path+'" value="'+esc(val)+'" style="width:'+(w||60)+'px"'+(extra||"")+'>';}
@@ -6029,6 +6029,14 @@ h+='<div class="scgrid"><div class="qbox"><h3>Varsayılan top tipi ve sonuç</h3
 h+='<div class="qbox" style="max-width:460px"><h3>Salon voleybolu</h3>'
 +[["pl","Sahadaki oyuncu sayısı"],["roster","Kadro oyuncu sayısı"],["subs","Set başına değişiklik"],["sets","Oynanabilir set"],["pts","İlk setler kaç sayıda biter"],["last","Son set kaç sayıda biter"]].map(function(x){return '<div class="scr"><span class="scsk" style="width:230px">'+x[1]+'</span>'+scInp("reg."+x[0],p.reg[x[0]],56)+'</div>';}).join("")
 +scChk("reg.inv8",p.reg.inv8,"Son sette 8. sayıda sahayı otomatik değiştir")+scChk("reg.red",p.reg.red,"Kısaltılmış saha değişimi (sadece 2. set sonu)")+'</div>';
+}
+else if(t==="key"){
+var cnt={};p.keys.forEach(function(x){if(x.code)cnt[x.code]=(cnt[x.code]||0)+1;});
+h+='<p class="lbl">Klavyedeki bir tuşa basınca maç kodu kutusuna başka bir şey yazılsın (ör. <b>U</b> tuşu → <b>#</b>). Her istatistikçi kendi tuşlarını kendi profilinde ayarlar; MATCHES\'te maçın profilindeki atamalar kullanılır.</p>'
++'<p class="lbl">“Tuş” kutusuna tıklayıp atamak istediğin tuşa bas (silmek için Backspace). Atanan tuşun kendi harfini yazmak gerekirse <b>Shift</b> ile bas.</p>'
++'<div class="sctbl"><div class="schd"><span style="width:90px">Tuş</span><span style="width:120px">Ekrana yazılan</span><span></span></div>'
++p.keys.map(function(x,i){return '<div class="scr"><input class="sckc" data-i="'+i+'" readonly value="'+esc(x.lb||"")+'" placeholder="tuşa bas" style="width:90px;text-align:center;font-weight:700;cursor:pointer">'+scInp("keys."+i+".v",x.v||"",120,' placeholder="ör. #"')+'<button data-scdel="keys.'+i+'">Sil</button>'+(cnt[x.code]>1?'<span style="color:#e0a100">bu tuş birden fazla kez atanmış</span>':'')+'</div>';}).join("")
++'</div><div class="row"><button data-scadd="keys">+ Tuş ataması ekle</button></div>';
 }
 if(["comp","win","eff","idx","gen","reg"].indexOf(t)>=0)h+='<div class="row" style="margin-top:12px"><button data-scact="reset">Bu sekmeyi varsayılan değerlere döndür</button></div>';
 el.innerHTML=h;
@@ -6097,6 +6105,7 @@ if(b.getAttribute("data-scposc")){SCSEL=-1;scRender();return;}
 if(b.getAttribute("data-scposx")&&SCSEL>=0){delete p.atk[SCSEL].x;delete p.atk[SCSEL].y;save();scRender();return;}
 if(tab){p.tab=tab;save();scRender();}
 else if(add==="atk"){p.atk.push({c:"",z:3,b:"H",t:"-",d:"",k:"#2a5bd7"});save();scRender();}
+else if(add==="keys"){p.keys.push({code:"",lb:"",v:""});save();scRender();}
 else if(add==="set"){p.set.push({c:"K",d:"",k:"#2a5bd7"});save();scRender();}
 else if(del){var a=del.split(".");ask("Bu satır silinsin mi?",function(){p[a[0]].splice(+a[1],1);save();scRender();});}
 else if(act==="new"){var q=scDefProf("Yeni profil");app.sc.profs.push(q);app.sc.cur=q.id;save();scRender();}
@@ -6108,6 +6117,14 @@ else if(act==="reset"){ask("Bu sekmedeki değerler varsayılana dönsün mü?",f
 });
 })();
 
+/* ---- Klavye ataması: profildeki tuş → metin. SCOUTING > Klavye'de tuş yakalanır, MATCHES kod kutusunda uygulanır. ---- */
+document.addEventListener("keydown",function(e){var t=e.target;if(!t||!t.classList)return;
+if(t.classList.contains("sckc")){if(e.key==="Tab")return;e.preventDefault();var p=scProf(),x=p&&p.keys[+t.getAttribute("data-i")];if(!x)return;
+  if(e.key==="Backspace"||e.key==="Delete"){x.code="";x.lb="";}else if(/^(Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(e.key))return;else{x.code=e.code;x.lb=e.key===" "?"Boşluk":e.key.length===1?e.key.toLocaleUpperCase("tr"):e.key;}
+  save();scRender();return;}
+if(t.id!=="smc"&&t.id!=="smed")return;if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.isComposing)return;
+var M=app.sm&&app.sm.open?smById(app.sm.open):null;if(!M)return;var P=smProfFor(M),m=(P.keys||[]).filter(function(k){return k.code&&k.code===e.code&&k.v;})[0];if(!m)return;
+e.preventDefault();t.setRangeText(m.v,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));});
 /* ---- MAÇ TUT: kod çözümleme ve maç motoru ---- */
 var SM_BALL="HMQTUNO",SM_EFF="#+!-/=",SM_CMP={AB:"ab",AD:"ad",SR:"sr"};
 function smNorm(s){s=String(s||"").trim().replace(/\s+/g," ");if(!s)return "";var c=s.charAt(0);return (c==="*"?"*":"a")+s.slice(1).toUpperCase();}
