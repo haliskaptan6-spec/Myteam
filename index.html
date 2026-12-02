@@ -3378,7 +3378,7 @@ function libLab(x){var a=(x.dt||"").split("-");return (a.length===3?a[2]+"."+a[1
 function lbRender(){
 var el=$("lbl");if(!el)return;var q=rvNorm($("lbq").value),L=libItems().slice().sort(function(a,b){return (b.dt||"")<(a.dt||"")?-1:(b.dt||"")>(a.dt||"")?1:0;});
 if(q)L=L.filter(function(x){return rvNorm(libLab(x)+" "+x.name).indexOf(q)>=0;});
-el.innerHTML=L.length?L.map(function(x){return '<div class="sc"><div><b>'+esc(libLab(x))+'</b><span>'+x.R[0].length+' / '+x.R[1].length+' karşılama · '+esc(x.name)+(x.noloc?' · VolleyStation (yön bilgisi yok)':'')+'</span></div><div class="row"><button data-sdo="'+x.id+'">Skill detay</button><button data-cco="'+x.id+'">Code convert</button><button data-lbd="'+x.id+'">İndir</button><button data-lbx="'+x.id+'">Sil</button></div></div>';}).join(""):'<div class="empty">'+(q?"Aramaya uyan scout yok.":"Henüz scout yüklenmedi.")+'</div>';
+el.innerHTML=L.length?L.map(function(x){return '<div class="sc"><div><b>'+esc(libLab(x))+'</b><span>'+x.R[0].length+' / '+x.R[1].length+' karşılama · '+esc(x.name)+(x.noloc?' · VolleyStation (yön bilgisi yok)':'')+'</span></div><div class="row"><label class="lbl" style="display:flex;align-items:center;gap:6px;margin:0">İstatistikçi<select data-lbprof="'+x.id+'">'+(app.sc&&app.sc.profs||[]).map(function(q){return '<option value="'+q.id+'"'+(libProf(x)===q.id?" selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select></label><button data-sdo="'+x.id+'">Skill detay</button><button data-cco="'+x.id+'">Code convert</button><button data-lbd="'+x.id+'">İndir</button><button data-lbx="'+x.id+'">Sil</button></div></div>';}).join(""):'<div class="empty">'+(q?"Aramaya uyan scout yok.":"Henüz scout yüklenmedi.")+'</div>';
 }
 function libTeams(){var m={},o=[];libItems().forEach(function(x){x.teams.forEach(function(n){var k=rvNorm(n);if(n&&!m[k]){m[k]=1;o.push(n);}});});return o.sort(function(a,b){return a.localeCompare(b,"tr");});}
 function libPickH(ctx,def){
@@ -3415,6 +3415,7 @@ document.addEventListener("change",function(e){
 var t=e.target,ctx;
 if((ctx=t.getAttribute&&t.getAttribute("data-lpt"))){LP[ctx].team=t.value;LP[ctx].ids={};ctx==="rv"?rvRender():tmScRender();return;}
 if((ctx=t.getAttribute&&t.getAttribute("data-lpc"))){LP[ctx].ids[t.value]=t.checked?1:0;return;}
+if((ctx=t.getAttribute&&t.getAttribute("data-lbprof"))){var it=libItems().filter(function(x){return x.id===ctx;})[0];if(it){it.prof=t.value;var lt=libT(false);if(lt)lt.updated=Date.now();save();$("lbm").textContent=libLab(it)+": kodlar \""+(scById(t.value)||{}).name+"\" profiline göre okunacak.";}return;}
 if(t.id==="lbf"){var fl=Array.prototype.slice.call(t.files||[]),left=fl.length,out=[];if(!left)return;
 fl.forEach(function(f,i){var rd=new FileReader();rd.onload=function(){out[i]=rvParse(rd.result,f.name);out[i].raw=rd.result;if(--left===0){var bad=out.filter(function(o){return o.err;}).map(function(o){return o.name+": "+o.err;}),n=libAdd(out);rawKeep(out);var tc=libToClubs(out);$("lbm").textContent=n+" scout eklendi"+(out.length-bad.length-n>0?", "+(out.length-bad.length-n)+" tanesi zaten vardı (dosyası saklandı, İndir kullanılabilir)":"")+(tc.made.length?" · TAKIMLAR'a yeni takım: "+tc.made.join(", "):"")+(tc.linked?" · "+tc.linked+" maç takımlara bağlandı":"")+(bad.length?" | "+bad.join(" | "):"");save();try{if((localStorage.getItem(KEY2)||"").length<JSON.stringify(app).length-50)$("lbm").textContent="UYARI: tarayıcı depolaması doldu, son yüklenenler kaydedilemedi. Eski scoutlardan sil veya yedek al.";}catch(er){}lbRender();}};rd.readAsArrayBuffer(f);});t.value="";}
 });
@@ -3582,7 +3583,7 @@ function hmList(items,ti){
 var out=[],lab={};
 items.forEach(function(x){var A=sdActs(x),ax=(HMX[x.id]||{}).ax,me=ti[x.id],srv=null,cst=null;
 A.forEach(function(a,i){if(a.sk==="S"){srv=a.tm;cst=a.st;}if(a.sk!=="A"||a.tm!==me)return;var e=ax?ax[i]:null;
-var raw=a.cb||"?",ck=CBA[raw]||raw;(lab[ck]=lab[ck]||{})[raw]=1;
+var raw=trA(x,a.cb)||"?",ck=CBA[raw]||raw;(lab[ck]=lab[ck]||{})[raw]=1;
 out.push({k:x.id+":"+i,g:x.id+"|"+a.st+"|"+a.tm,no:a.no,cb:ck,ev:a.ev,sz:a.sz||"",ez:a.ez||"",sb:e?e[0]:"",cs:e?e[1]:0,ce:e?e[2]:0,rot:e?(e[3]||0):0,orot:e?(e[4]||0):0,so:srv!==null&&cst===a.st&&srv!==a.tm});});});
 HML={};Object.keys(lab).forEach(function(k){HML[k]=Object.keys(lab[k]).sort().join(" / ");});
 var P=hmPts(out);out.forEach(function(a,i){a.p=P[i];
@@ -3736,7 +3737,7 @@ if(!I.teams[VM.t]){var T0=paTeams().slice().sort(function(a,b){return Object.key
 var T=I.teams[VM.t];if(!T)return null;
 var its=I.items.filter(function(x){return T.ids[x.id]!==undefined;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;}),all=[];
 its.forEach(function(x,mi){if(rvOn(VM.ms)&&!VM.ms[x.id])return;var me=T.ids[x.id];
-sdActs(x).forEach(function(a,i){if(a.tm!==me)return;all.push({x:x,a:a,k:x.id+":"+i,cb:CBA[a.cb]||a.cb||"",me:me,mi:mi});});});
+sdActs(x).forEach(function(a,i){if(a.tm!==me)return;var tc=a.sk==="A"?trA(x,a.cb):a.sk==="E"?trC(x,a.cb):a.cb;all.push({x:x,a:a,k:x.id+":"+i,cb:CBA[tc]||tc||"",me:me,mi:mi});});});
 return {T:T,its:its,all:all};}
 function vmPlayable(c){return !!VM.vids[c.x.id]&&c.a.t!=null;}
 function vmRender(){
@@ -3886,8 +3887,8 @@ if(a.sk==="R"){recTm=a.tm;recEv=a.ev;return;}
 if(a.sk!=="A")return;
 var so=!done&&recTm===a.tm&&recEv!==null;done=true; /* sideout: servisi karşılayan takımın rallideki ilk atağı */
 if((a.tm===me)===opp)return;
-if(TAX[a.cb]){var e0=ax?ax[i]:null;P.push({on:x.teams[a.tm]||"?",cb:a.cb,ev:a.ev,so:so,rec:so?recEv:"",rot:e0?(e0[3]||0):0});return;}
-var raw=a.cb||"?",ck=CBA[raw]||raw,e=ax?ax[i]:null,sz=/[1-9]/.test(a.sz||"")?a.sz:"";
+var tcb=trA(x,a.cb);if(TAX[tcb]){var e0=ax?ax[i]:null;P.push({on:x.teams[a.tm]||"?",cb:tcb,ev:a.ev,so:so,rec:so?recEv:"",rot:e0?(e0[3]||0):0});return;}
+var raw=tcb||"?",ck=CBA[raw]||raw,e=ax?ax[i]:null,sz=/[1-9]/.test(a.sz||"")?a.sz:"";
 if(sz&&ck!=="?"){var q=cz[ck]||(cz[ck]={});q[sz]=(q[sz]||0)+1;}
 (lab[ck]=lab[ck]||{})[raw]=1;
 L.push({on:x.teams[a.tm]||"?",cb:ck,sz:sz,ev:a.ev,so:so,rec:so?recEv:"",rot:e?(e[3]||0):0});});});
@@ -3927,7 +3928,7 @@ D.its.forEach(function(x){var me=T.ids[x.id],ax=(HMX[x.id]||{}).ax,cur=null;
       cur={on:x.teams[a.tm]||"?",tm:a.tm,k:x.id+":"+i,g:x.id+"|"+a.st+"|R"+a.tm,z:/[1-9]/.test(a.ez||"")?a.ez:"",sz:a.sz||"",ez:a.ez||"",ev:a.ev,rot:e?(e[3]||0):0,sb:e?e[0]:"",cs:e?e[1]:0,ce:e?e[2]:0,cb:"",att:null,done:false};L.push(cur);return;}
     if(!cur||cur.done)return;
     if(a.tm!==cur.tm){cur.done=true;return;} /* top karşıya geçti: bu karşılamadan atak çıkmadı */
-    if(a.sk==="A"){var raw=a.cb||"?",ck=CBA[raw]||raw;cur.att={cb:ck,ev:a.ev,tip:!!TAX[raw],z:D.best[ck]||(/[1-9]/.test(a.sz||"")?a.sz:"")};cur.done=true;}
+    if(a.sk==="A"){var raw=trA(x,a.cb)||"?",ck=CBA[raw]||raw;cur.att={cb:ck,ev:a.ev,tip:!!TAX[raw],z:D.best[ck]||(/[1-9]/.test(a.sz||"")?a.sz:"")};cur.done=true;}
   });});
 /* ısı haritası noktaları: koordinat varsa koordinat, yoksa zon ve alt zon (ataktaki gibi) */
 var P=hmPts(L);L.forEach(function(r,i){r.p=P[i];
@@ -4162,7 +4163,7 @@ ZORD.forEach(function(z){var c=ZG[z],x=c[0]*120,y=c[1]*120,v=by[z]||0;
   h+='<text x="'+(x+8)+'" y="'+(y+18)+'" font-size="13" fill="'+(v/mx>.5?"#fff":"#5b6b7b")+'">'+z+'</text>';
   if(v)h+='<text x="'+(x+60)+'" y="'+(y+64)+'" font-size="28" font-weight="bold" text-anchor="middle" fill="'+(v/mx>.5?"#fff":"#14365a")+'">%'+Math.round(v/n*100)+'</text><text x="'+(x+60)+'" y="'+(y+86)+'" font-size="13" text-anchor="middle" fill="'+(v/mx>.5?"#fff":"#14365a")+'">'+v+'</text>';});
 return h+'<line x1="-6" y1="0" x2="366" y2="0" stroke="#1b2530" stroke-width="5"/><text x="180" y="-8" font-size="12" text-anchor="middle" fill="#5b6b7b">'+esc(lab)+'</text></svg>';}
-function prCodes(A){var by={};A.forEach(function(q){if(q.a.sk!=="A")return;var raw=q.a.cb||"?",k=CBA[raw]||raw,o=by[k]||(by[k]={n:0,k:0,e:0,b:0,l:{}});o.n++;o.l[raw]=1;if(q.a.ev==="#")o.k++;if(q.a.ev==="=")o.e++;if(q.a.ev==="/")o.b++;});
+function prCodes(A){var by={};A.forEach(function(q){if(q.a.sk!=="A")return;var raw=trA(q.x,q.a.cb)||"?",k=CBA[raw]||raw,o=by[k]||(by[k]={n:0,k:0,e:0,b:0,l:{}});o.n++;o.l[raw]=1;if(q.a.ev==="#")o.k++;if(q.a.ev==="=")o.e++;if(q.a.ev==="/")o.b++;});
 return Object.keys(by).sort(function(a,b){return by[b].n-by[a].n;}).map(function(k){var o=by[k];return [Object.keys(o.l).sort().join(" / "),o.n,o.k,o.e,o.b,paFmt(paDiv(o.k,o.n)),paFmt(paDiv(o.k-o.e-o.b,o.n))];});}
 /* --- rapor verisi --- */
 function prData(){
@@ -4903,10 +4904,10 @@ return;
 }
 if(!pn)return;
 if(p.t!==me){return;}
-if(p.sk==="E"&&!pn.call){pn.call=p.cd;pn.e=p.raw;return;}
+if(p.sk==="E"&&!pn.call){pn.call=(P.tr&&P.tr.c[p.cd])||p.cd;pn.e=p.raw;return;}
 if(p.sk==="A"){
 if(!pn.call){st.noset++;pn.call="~~";pn.e="-";}
-out.push({cb:p.cd,w:pn.w,rot:pn.rot,call:pn.call,res:p.ev,st:({P:"P",T:"T"})[p.ty]||"H",sz:/[1-9]/.test(p.sz)?p.sz:(P.cz[p.cd]||p.sz),ez:p.ez,sb:p.sb,cs:p.cs,ce:p.ce,set:p.set||0,r:pn.r,e:pn.e,a:p.raw});
+out.push({cb:(P.tr&&P.tr.a[p.cd])||p.cd,w:pn.w,rot:pn.rot,call:pn.call,res:p.ev,st:({P:"P",T:"T"})[p.ty]||"H",sz:/[1-9]/.test(p.sz)?p.sz:(P.cz[p.cd]||p.sz),ez:p.ez,sb:p.sb,cs:p.cs,ce:p.ce,set:p.set||0,r:pn.r,e:pn.e,a:p.raw});
 pn=null;return;
 }
 });
@@ -4987,6 +4988,7 @@ var rotT={},rinfo=[],ucbT={},rep=[],all=[],tot=0,noset=0,skipc=0,skipz=0,unk={},
 P.files.forEach(function(f){
 var me=f.p.teams.map(nk).indexOf(team);
 if(me<0){miss.push(f.name);return;}
+if(!f.p.tr){var cn={};f.p.plays.forEach(function(q){if((q.sk==="A"||q.sk==="E")&&q.cd)cn[q.cd]=(cn[q.cd]||0)+1;});f.p.tr=scTr(scDetect(cn))||{a:{},c:{}};}
 var C0=chains(f.p,me,cand,"all");Object.keys(C0.cmbs).forEach(function(k){cmbT[k]=(cmbT[k]||0)+C0.cmbs[k];});var C=chains(f.p,me,cand,flt),B=build(C.list);C.sk.concat(B.sk).forEach(function(x){x.f=f.name;rep.push(x);});
 Object.keys(C.rotAll).forEach(function(k){rotT[k]=(rotT[k]||0)+C.rotAll[k];});rinfo.push(C.RI.r?("alan "+(C.RI.j+1)+" (oyuncu yerleşimiyle uyum %"+Math.round(C.RI.r*100)+")"):"varsayılan alan (oyuncu yerleşimiyle doğrulanamadı)");
 Object.keys(B.ucb).forEach(function(k){var u=ucbT[k]||(ucbT[k]={n:0,ex:B.ucb[k].ex,f:f.name});u.n+=B.ucb[k].n;});tot+=C.st.tot;noset+=C.st.noset;skipc+=B.skip.nocall;skipz+=B.skip.nocoord;
@@ -5929,7 +5931,26 @@ function scFix(){
 if(!app.sc||!Array.isArray(app.sc.profs)||!app.sc.profs.length){var p=scDefProf("Varsayılan");app.sc={cur:p.id,profs:[p]};}
 app.sc.profs.forEach(function(p){["comp","win","eff","idx","gen","reg"].forEach(function(k){if(!p[k])scDefTables(p,k);});if(!p.def)scDefTables(p,"gen");if(!p.adv)scDefTables(p,"gen");if(!p.ver)scDefTables(p,"gen");if(!p.atk)p.atk=[];if(!p.set)p.set=[];if(!p.tab)p.tab="atk";});
 if(!scProf())app.sc.cur=app.sc.profs[0].id;
+if(!app.sc.main||!app.sc.profs.some(function(q){return q.id===app.sc.main;}))app.sc.main=app.sc.profs[0].id;
 }
+/* ---- İstatistikçi kodlarını standart koda çevirme ----
+   Ana profil, analizlerin kullandığı standart kodları tanımlar. Diğer profillerde her atak kodunun ve setter call'ın
+   ana profildeki karşılığı ("Standart kod") seçilir; seçilmezse zon, top tipi ve hedefe göre otomatik eşlenir.
+   Her scout bir profile bağlıdır (kodlarına göre otomatik bulunur, SCOUTLAR'dan değiştirilebilir). */
+function scMain(){scFix();return app.sc.profs.filter(function(q){return q.id===app.sc.main;})[0];}
+function scById(id){if(!app.sc)return null;return app.sc.profs.filter(function(q){return q.id===id;})[0]||null;}
+function scSugA(e,M){if(!e||!M)return "";var c=M.atk.filter(function(x){return x.c===e.c&&x.z===e.z;})[0]||M.atk.filter(function(x){return x.z===e.z&&x.b===e.b&&x.t===e.t;})[0]||M.atk.filter(function(x){return x.z===e.z&&x.b===e.b;})[0];return c?c.c:"";}
+function scSugC(e,M){if(!e||!M)return "";var d=String(e.d||"").trim().toLowerCase(),c=M.set.filter(function(x){return x.c===e.c;})[0]||(d?M.set.filter(function(x){return String(x.d||"").trim().toLowerCase()===d;})[0]:null);return c?c.c:"";}
+var SCTR={};
+function scTr(pid){var M=scMain(),P=scById(pid);if(!P||!M||P.id===M.id)return null;var key=JSON.stringify([P.atk,P.set,M.atk,M.set]);if(SCTR[pid]&&SCTR[pid].k===key)return SCTR[pid];
+var a={},c={};P.atk.forEach(function(e){if(!e.c)return;var t=e.std||scSugA(e,M);if(t)a[e.c]=t;});P.set.forEach(function(e){if(!e.c)return;var t=e.std||scSugC(e,M);if(t)c[e.c]=t;});
+return SCTR[pid]={k:key,a:a,c:c};}
+function scDetect(cnt){/* cnt: {kod:adet}; en çok kodu tanıyan profil */scFix();var best=null,bs=-1,M=app.sc.main;
+app.sc.profs.forEach(function(q){var set={};q.atk.forEach(function(e){set[e.c]=1;});q.set.forEach(function(e){set[e.c]=1;});var sc=0;Object.keys(cnt).forEach(function(k){if(set[k])sc+=cnt[k];});if(sc>bs||(sc===bs&&q.id===M)){bs=sc;best=q;}});
+return best?best.id:M;}
+function libProf(x){if(x.prof&&scById(x.prof))return x.prof;var cnt={};(x.ac||"").split("\n").forEach(function(l){var q=l.split(",");if((q[2]==="A"||q[2]==="E")&&q[5])cnt[q[5]]=(cnt[q[5]]||0)+1;});x.prof=scDetect(cnt);return x.prof;}
+function trA(x,code){if(!x||!code)return code;var T=scTr(libProf(x));return T&&T.a[code]?T.a[code]:code;}
+function trC(x,code){if(!x||!code)return code;var T=scTr(libProf(x));return T&&T.c[code]?T.c[code]:code;}
 function scProf(){var s=app.sc;if(!s)return null;for(var i=0;i<s.profs.length;i++)if(s.profs[i].id===s.cur)return s.profs[i];return null;}
 function scOpt(v,cur,arr){return arr.map(function(a){var val=Array.isArray(a)?a[0]:a,lb=Array.isArray(a)?a[1]:a;return '<option value="'+esc(val)+'"'+(String(val)===String(cur)?" selected":"")+'>'+esc(lb)+'</option>';}).join("");}
 var SC_TABS=[["atk","Atak kodları"],["set","Setter call"],["comp","Bileşik kod"],["win","Sayı / sideout"],["eff","Etkinlik"],["idx","Index"],["gen","Genel"],["reg","Regülasyon"]];
@@ -5939,17 +5960,20 @@ function scInp(path,val,w,extra){return '<input data-sc="'+path+'" value="'+esc(
 function scChk(path,v,label){return '<label class="scl"><input type="checkbox" data-sc="'+path+'"'+(v?" checked":"")+'> '+label+'</label>';}
 function scRender(){
 if(typeof SC_TABS==="undefined")return;scFix();var s=app.sc,p=scProf(),el=$("sc-body");if(!el)return;
-var h='<div class="row" style="align-items:center;margin-bottom:10px"><span class="lbl" style="margin:0">İstatistikçi profili</span><select id="sc-prof">'+s.profs.map(function(q){return '<option value="'+q.id+'"'+(q.id===p.id?" selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select><input data-scname="1" value="'+esc(p.name)+'" style="width:170px"><button data-scact="new">Yeni profil</button><button data-scact="dup">Kopyala</button><button data-scact="del">Sil</button><button data-scact="imp">Dosyadan al (.vsm / .dvw)</button><input type="file" id="sc-file" accept=".vsm,.dvw,.json,.txt" hidden></div>';
+var h='<div class="row" style="align-items:center;margin-bottom:10px"><span class="lbl" style="margin:0">İstatistikçi profili</span><select id="sc-prof">'+s.profs.map(function(q){return '<option value="'+q.id+'"'+(q.id===p.id?" selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select><input data-scname="1" value="'+esc(p.name)+'" style="width:170px"><button data-scact="new">Yeni profil</button><button data-scact="dup">Kopyala</button>'+(p.id===app.sc.main?'<span class="lbl" style="margin:0 4px;color:var(--accent);font-weight:700">ANA PROFİL (standart kodlar)</span>':'<button data-scact="main">Ana profil yap</button>')+'<span hidden></span><button data-scact="del">Sil</button><button data-scact="imp">Dosyadan al (.vsm / .dvw)</button><input type="file" id="sc-file" accept=".vsm,.dvw,.json,.txt" hidden></div>';
 h+='<div class="row sctabs" style="margin-bottom:10px">'+SC_TABS.map(function(t){return '<button data-sctab="'+t[0]+'" class="'+(p.tab===t[0]?"on":"")+'">'+t[1]+'</button>';}).join("")+'</div>';
 var t=p.tab;
 if(t==="atk"){
+var MP=scMain(),isM=p.id===MP.id;
 h+='<p class="lbl">Her atak koduna zon, top tipi ve hedef pasör ata. Kodlar 2 harf olur (ör. XC). Maç kodunda atak böyle yazılır: <b>*12AH# XC</b></p>'
-+'<div class="sctbl"><div class="schd"><span style="width:48px">Kod</span><span style="width:56px">Zon</span><span style="width:122px">Top</span><span style="width:122px">Hedef</span><span style="width:34px">Renk</span><span>Açıklama</span></div>'
-+p.atk.map(function(a,i){return '<div class="scr">'+scInp("atk."+i+".c",a.c,48,' maxlength="2"')+'<select data-sc="atk.'+i+".z"+'">'+scOpt(0,a.z,[1,2,3,4,5,6,7,8,9])+'</select><select data-sc="atk.'+i+'.b">'+scOpt(0,a.b,SC_BALL)+'</select><select data-sc="atk.'+i+'.t">'+scOpt(0,a.t,SC_TGT)+'</select><input type="color" data-sc="atk.'+i+'.k" value="'+esc(a.k||"#2a5bd7")+'">'+scInp("atk."+i+".d",a.d,220)+'<button data-scdel="atk.'+i+'">Sil</button></div>';}).join("")+'</div><div class="row"><button data-scadd="atk">+ Atak kodu ekle</button></div>';
++(isM?'<p class="lbl">Bu ANA PROFİL: analizler (ısı haritaları, zone chart, raporlar, Rotation Detail) bu kodlarla gösterilir. Başka istatistikçilerin profillerinde her kodun buradaki karşılığı seçilir.</p>':'<p class="lbl"><b>Standart kod:</b> bu istatistikçinin kodunun ana profildeki ("'+esc(MP.name)+'") karşılığı. Örneğin bu profilde 4 fast X5 ise standart kod XS seçilir; analizlerde ikisi aynı atak sayılır. Boş bırakırsan zon, top tipi ve hedefe göre otomatik eşlenir (önerilen kod yazıyor).</p>')
++'<div class="sctbl"><div class="schd"><span style="width:48px">Kod</span><span style="width:56px">Zon</span><span style="width:122px">Top</span><span style="width:122px">Hedef</span><span style="width:34px">Renk</span>'+(isM?'':'<span style="width:150px">Standart kod</span>')+'<span>Açıklama</span></div>'
++p.atk.map(function(a,i){return '<div class="scr">'+scInp("atk."+i+".c",a.c,48,' maxlength="2"')+'<select data-sc="atk.'+i+".z"+'">'+scOpt(0,a.z,[1,2,3,4,5,6,7,8,9])+'</select><select data-sc="atk.'+i+'.b">'+scOpt(0,a.b,SC_BALL)+'</select><select data-sc="atk.'+i+'.t">'+scOpt(0,a.t,SC_TGT)+'</select><input type="color" data-sc="atk.'+i+'.k" value="'+esc(a.k||"#2a5bd7")+'">'+(isM?'':(function(){var sg=scSugA(a,MP);return '<select data-sc="atk.'+i+'.std" style="width:150px" title="Ana profildeki karşılığı"><option value="">'+(sg?"otomatik: "+esc(sg):"eşleşme yok")+'</option>'+MP.atk.map(function(m){return '<option value="'+esc(m.c)+'"'+(a.std===m.c?" selected":"")+'>'+esc(m.c)+(m.d?" · "+esc(m.d).slice(0,18):"")+'</option>';}).join("")+'</select>';})())+scInp("atk."+i+".d",a.d,220)+'<button data-scdel="atk.'+i+'">Sil</button></div>';}).join("")+'</div><div class="row"><button data-scadd="atk">+ Atak kodu ekle</button></div>';
 }else if(t==="set"){
-h+='<p class="lbl">Setter call kodları K ile başlar (ör. K1). Pas satırında böyle yazılır: <b>*02EQ+ K1</b></p>'
-+'<div class="sctbl"><div class="schd"><span>Kod</span><span>Renk</span><span>Açıklama</span><span></span></div>'
-+p.set.map(function(a,i){return '<div class="scr">'+scInp("set."+i+".c",a.c,48,' maxlength="2"')+'<input type="color" data-sc="set.'+i+'.k" value="'+esc(a.k||"#2a5bd7")+'">'+scInp("set."+i+".d",a.d,260)+'<button data-scdel="set.'+i+'">Sil</button></div>';}).join("")+'</div><div class="row"><button data-scadd="set">+ Setter call ekle</button></div>';
+var MP2=scMain(),isM2=p.id===MP2.id;
+h+='<p class="lbl">Setter call kodları K ile başlar (ör. K1). Pas satırında böyle yazılır: <b>*02EQ+ K1</b></p>'+(isM2?'':'<p class="lbl"><b>Standart kod:</b> bu çağrının ana profildeki karşılığı. Boş bırakırsan aynı kod ya da aynı açıklama otomatik eşlenir.</p>')
++'<div class="sctbl"><div class="schd"><span>Kod</span><span>Renk</span>'+(isM2?'':'<span style="width:150px">Standart kod</span>')+'<span>Açıklama</span><span></span></div>'
++p.set.map(function(a,i){return '<div class="scr">'+scInp("set."+i+".c",a.c,48,' maxlength="2"')+'<input type="color" data-sc="set.'+i+'.k" value="'+esc(a.k||"#2a5bd7")+'">'+(isM2?'':(function(){var sg=scSugC(a,MP2);return '<select data-sc="set.'+i+'.std" style="width:150px"><option value="">'+(sg?"otomatik: "+esc(sg):"eşleşme yok")+'</option>'+MP2.set.map(function(m){return '<option value="'+esc(m.c)+'"'+(a.std===m.c?" selected":"")+'>'+esc(m.c)+(m.d?" · "+esc(m.d).slice(0,18):"")+'</option>';}).join("")+'</select>';})())+scInp("set."+i+".d",a.d,260)+'<button data-scdel="set.'+i+'">Sil</button></div>';}).join("")+'</div><div class="row"><button data-scadd="set">+ Setter call ekle</button></div>';
 }else if(t==="comp"){
 var blk=[["ab","Atak","Blok"],["ad","Atak","Savunma"],["sr","Servis","Karşılama"]];
 h+='<p class="lbl">Bir skill\'in sonucunu yazınca karşı skill\'in sonucu otomatik bu tabloya göre değişir. Boş bırakılan karşılık yazılmaz.</p><div class="row" style="align-items:flex-start;gap:24px">'
@@ -5989,6 +6013,7 @@ for(var i=0;i<a.length-1;i++)o=o[a[i]];
 var k=a[a.length-1],old=o[k];
 if(typeof old==="number"||(a[0]==="atk"&&k==="z")||a[0]==="idx"||a[0]==="reg"&&typeof old==="number"){var n=parseFloat(String(val).replace(",","."));o[k]=isNaN(n)?0:n;}
 else if(typeof old==="boolean")o[k]=!!val;
+else if(k==="std"){if(val)o[k]=val;else delete o[k];SCTR={};}
 else o[k]=(k==="c"||a[0]==="win"||a[0]==="eff"||a[0]==="comp"||a[0]==="def")?String(val).toUpperCase().replace(/\s/g,""):val;
 }
 function scImport(file){
@@ -6044,6 +6069,7 @@ else if(act==="new"){var q=scDefProf("Yeni profil");app.sc.profs.push(q);app.sc.
 else if(act==="dup"){var c=JSON.parse(JSON.stringify(p));c.id=uid();c.name=p.name+" (kopya)";app.sc.profs.push(c);app.sc.cur=c.id;save();scRender();}
 else if(act==="del"){if(app.sc.profs.length<2){ask("En az bir profil kalmalı.",function(){});return;}ask("\""+p.name+"\" profili silinsin mi?",function(){app.sc.profs=app.sc.profs.filter(function(x){return x.id!==p.id;});app.sc.cur=app.sc.profs[0].id;save();scRender();});}
 else if(act==="imp"){$("sc-file").click();}
+else if(act==="main"){app.sc.main=p.id;SCTR={};save();scRender();}
 else if(act==="reset"){ask("Bu sekmedeki değerler varsayılana dönsün mü?",function(){scDefTables(p,p.tab);save();scRender();});}
 });
 })();
