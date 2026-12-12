@@ -3744,21 +3744,21 @@ var HXB=null; /* {t:takım, so, sel:{"rot:kutu":{no, cb:[{},{}]}}} */
 function hxData(){var I=paIndex(),T=I.teams[HXB.t];if(!T)return null;
 var its=I.items.filter(function(x){return T.ids[x.id]!==undefined;}),own=R.d.hms?its.filter(function(x){return R.d.hms[x.name];}):[];if(own.length)its=own;
 if(!hmLoad(its,hxRender))return false;return {T:T,L:hmList(its,T.ids)};}
-function hxPick(L,r,no){return L.filter(function(a){return a.no===no&&a.rot===r&&(!HXB.so||a.so);});}
+function hxPick(L,r,no){return L.filter(function(a){return a.no===no&&(HXB.all||a.rot===r)&&(!HXB.so||a.so);});}
 function hxOpen(){if(!R)return;var T=paTeams();
 if(!T.length){$("rerr").textContent="Isı haritası için scout dosyası gerekli. Bu sayfaya scoutu yeniden aktar: çağrılar tekrar eklenmez, dosya ısı haritası için saklanır.";return;}
 var I=paIndex(),def=T.slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0].k;
-HXB={t:I.teams[R.d.hmt]?R.d.hmt:def,so:true,sel:{}};
+HXB={t:I.teams[R.d.hmt]?R.d.hmt:def,so:true,all:false,sel:{}};
 ROTS.forEach(function(r){R.d.p[r].hm.forEach(function(m,i){HXB.sel[r+":"+i]={no:String(m.no||"").trim(),cb:[{},{}]};});});
 var d=$("hxdlg");if(!d.open)d.showModal();hxRender();}
 function hxRender(){var d=$("hxdlg");if(!HXB||!d)return;var st=d.scrollTop,D=hxData();
 var h='<div class="row" style="align-items:center;position:sticky;top:-16px;background:var(--panel);padding:6px 0;z-index:2"><h3 style="margin:0">Toplu ısı haritası</h3><span class="lbl" style="margin:0">Her rotasyonun (pasör pozisyonu) her kutusu için oyuncuyu ve atak kodlarını seç; seçilen kutular tek seferde dolar.</span><span style="flex:1"></span>'
 +'<label class="lbl" for="hxt" style="margin:0">Takım</label><select id="hxt">'+paTeams().map(function(T){return '<option value="'+esc(T.k)+'"'+(T.k===HXB.t?" selected":"")+'>'+esc(T.name)+' ('+Object.keys(T.ids).length+' maç)</option>';}).join("")+'</select>'
-+'<label class="scl"><input type="checkbox" id="hxso"'+(HXB.so?" checked":"")+'> Sadece sideout</label><button id="hxok">Seçilenleri yerleştir</button><button id="hxx">Vazgeç</button></div>';
++'<label class="scl"><input type="checkbox" id="hxso"'+(HXB.so?" checked":"")+'> Sadece sideout</label><label class="lbl" for="hxall" style="margin:0">Ataklar</label><select id="hxall"><option value="0"'+(HXB.all?'':' selected')+'>Her rotasyonun kendi atakları</option><option value="1"'+(HXB.all?' selected':'')+'>Total (tüm rotasyonlar)</option></select><button id="hxok">Seçilenleri yerleştir</button><button id="hxx">Vazgeç</button></div>';
 if(D===false){d.innerHTML=h+'<p class="lbl">Scout dosyaları okunuyor...</p>';return;}
 if(!D){d.innerHTML=h;return;}
 var tot=0;
-ROTS.forEach(function(r){var P=R.d.p[r],byNo={};D.L.forEach(function(a){if(a.rot===r&&(!HXB.so||a.so))byNo[a.no]=(byNo[a.no]||0)+1;});
+ROTS.forEach(function(r){var P=R.d.p[r],byNo={};D.L.forEach(function(a){if((HXB.all||a.rot===r)&&(!HXB.so||a.so))byNo[a.no]=(byNo[a.no]||0)+1;});
 var nos=Object.keys(byNo).sort(function(a,b){return +a-+b;});
 h+='<div class="hxr"><div class="hxp">P'+r+'</div><div class="hxg">';
 P.hm.forEach(function(m,i){var S=HXB.sel[r+":"+i],cc={};if(!S)S=HXB.sel[r+":"+i]={no:"",cb:[{},{}]};
@@ -3770,15 +3770,15 @@ if(S.no&&!byNo[S.no])h+='<div class="lbl" style="color:var(--danger)">#'+esc(S.n
 h+='</div>';});
 h+='</div></div>';});
 h=h.replace('<button id="hxok">','<button id="hxok"'+(tot?'':' disabled')+'>').replace('Seçilenleri yerleştir</button>','Seçilenleri yerleştir'+(tot?' ('+tot+' kutu)':'')+'</button>');
-h+='<p class="lbl">Kod seçmediğin kutular değişmez; kutuda fotoğraf varsa yenisiyle değişir.</p>';
+h+='<p class="lbl">'+(HXB.all?'Total: oyuncunun bütün rotasyonlardaki atakları kullanılır.':'Her rotasyonda sadece pasör o pozisyondayken yapılan ataklar kullanılır.')+' Kod seçmediğin kutular değişmez; kutuda fotoğraf varsa yenisiyle değişir.</p>';
 d.innerHTML=h;d.scrollTop=st;}
 function hxApply(){var D=hxData();if(!D)return;var jobs=[];
 ROTS.forEach(function(r){R.d.p[r].hm.forEach(function(m,i){var S=HXB.sel[r+":"+i];if(!S||!S.no)return;var F=hxPick(D.L,r,S.no);
 [0,1].forEach(function(k){var ks=Object.keys(S.cb[k]);if(!ks.length)return;var L=F.filter(function(a){return S.cb[k][a.cb];});if(L.length)jobs.push({r:r,i:i,k:k,no:S.no,L:L,ks:ks});});});});
-if(!jobs.length)return;var fail=0,so=HXB.so,b=$("hxok");if(b){b.disabled=true;b.textContent="Hazırlanıyor... 0/"+jobs.length;}
+if(!jobs.length)return;var fail=0,so=HXB.so,all=HXB.all,b=$("hxok");if(b){b.disabled=true;b.textContent="Hazırlanıyor... 0/"+jobs.length;}
 (function next(j){if(j>=jobs.length){R.d.hmt=HXB.t;HXB=null;$("hxdlg").close();save();rotRender();$("rerr").textContent=fail?fail+" ısı haritası oluşturulamadı ya da kaydedilemedi.":"";return;}
 var J=jobs[j],m=R.d.p[J.r].hm[J.i],q=D.T.pl[J.no],nm=(q&&q.name)||"";
-hmImage(J.L,J.no+" "+nm,J.ks.map(hmL).join(", ")+" · P"+J.r+(so?" · sideout":""),function(u){
+hmImage(J.L,J.no+" "+nm,J.ks.map(hmL).join(", ")+(all?" · total":" · P"+J.r)+(so?" · sideout":""),function(u){
 if(u){var old=m[HK[J.k]],nid=uid();IMG[nid]=u;if(imgSave()){m[HK[J.k]]=nid;if(old){delete IMG[old];imgSave();}m.no=J.no;if(!m.nm)m.nm=nm;}else{delete IMG[nid];fail++;}}else fail++;
 var bb=$("hxok");if(bb)bb.textContent="Hazırlanıyor... "+(j+1)+"/"+jobs.length;next(j+1);});})(0);}
 (function(){
@@ -3790,6 +3790,7 @@ if(b.id==="hxok"){hxApply();return;}if(b.id==="hxx")d.close();});
 d.addEventListener("change",function(e){var t=e.target,a;if(!HXB)return;
 if(t.id==="hxt"){HXB.t=t.value;Object.keys(HXB.sel).forEach(function(k){HXB.sel[k].cb=[{},{}];});}
 else if(t.id==="hxso")HXB.so=t.checked;
+else if(t.id==="hxall")HXB.all=t.value==="1";
 else if((a=t.getAttribute("data-hxno"))){HXB.sel[a]={no:t.value,cb:[{},{}]};}else return;hxRender();});
 $("tab-rot").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.getAttribute("data-hmbulk"))hxOpen();});
 })();
