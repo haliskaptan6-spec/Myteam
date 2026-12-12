@@ -364,6 +364,7 @@ svg.rsvg2{width:100%;height:auto;max-height:280px;display:block;background:none;
 .rnti{font-weight:700;text-align:center;background:#FFF2CC;color:#1f1f1d;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px;font-size:15px}
 .rnl{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 8px;font-size:14px;min-height:32px;width:100%}
 .rnl:last-child{border-bottom:0}
+.hxr{display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0}.hxp{font:700 20px Arial,sans-serif;color:var(--accent);width:44px;flex:none}.hxg{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.hxc{border:1px solid var(--line);border-radius:8px;padding:8px}.hxc select{width:100%}.hxh{font-weight:700;font-size:13px;margin-bottom:4px}.hxk{margin-top:6px;font-size:12px}.hxch{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.hxch .rb2{padding:2px 7px;font-size:12px}
 .rhm{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
 .hmh{background:#D9E1F2;color:#1f1f1d;text-align:center;font-weight:600;padding:4px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
 .hmtw{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);border-top:0;padding:6px 6px 0;background:var(--court)}
@@ -2235,7 +2236,7 @@ h+='<div class="hmbt"><button data-hmup="'+i+':'+k+'">'+(src?'Değiştir':'Yükl
 h+='</div>';
 h+='<div class="hmn"><input data-hn="no" data-hi="'+i+'" value="'+esc(m.no)+'" list="rnos" maxlength="3" inputmode="numeric" placeholder="Forma" aria-label="Forma numarası '+(i+1)+'"><input data-hn="nm" data-hi="'+i+'" value="'+esc(m.nm)+'" maxlength="30" placeholder="İsim" aria-label="Oyuncu ismi '+(i+1)+'"></div><div class="hmbt"><button data-hmauto="'+i+'">Scouttan ısı haritası oluştur</button></div></div>';
 });
-return h+'</div>';
+return h+'</div><div class="row" style="margin-top:10px"><button data-hmbulk="1">Toplu ısı haritası ekle (tüm rotasyonlar)</button></div>';
 }
 /* ---- Çağrı bazında ayrı sahalar (#+ REC ve - ! REC) ---- */
 var rSepOpen=true;
@@ -3737,6 +3738,60 @@ if(t.id==="hdt"){HD.t=t.value;HD.cb=[{},{}];}else if(t.id==="hdno"){HD.no=t.valu
 hdRender();});
 $("tab-rot").addEventListener("click",function(e){var b=e.target.closest("button"),a;if(b&&(a=b.getAttribute("data-hmauto"))!==null)hdOpen(+a);});
 $("tab-rot").addEventListener("change",function(e){var t=e.target;if(R&&t.getAttribute&&t.getAttribute("data-hn")==="no"&&String(t.value).trim()&&paTeams().length)hdOpen(+t.getAttribute("data-hi"));});
+})();
+/* ---- Rotation Detail: toplu ısı haritası. Tek ekranda P1..P6 rotasyonlarının her HEAT MAP kutusu için oyuncu ve QUICK / HIGH BALL atak kodları seçilir. ---- */
+var HXB=null; /* {t:takım, so, sel:{"rot:kutu":{no, cb:[{},{}]}}} */
+function hxData(){var I=paIndex(),T=I.teams[HXB.t];if(!T)return null;
+var its=I.items.filter(function(x){return T.ids[x.id]!==undefined;}),own=R.d.hms?its.filter(function(x){return R.d.hms[x.name];}):[];if(own.length)its=own;
+if(!hmLoad(its,hxRender))return false;return {T:T,L:hmList(its,T.ids)};}
+function hxPick(L,r,no){return L.filter(function(a){return a.no===no&&a.rot===r&&(!HXB.so||a.so);});}
+function hxOpen(){if(!R)return;var T=paTeams();
+if(!T.length){$("rerr").textContent="Isı haritası için scout dosyası gerekli. Bu sayfaya scoutu yeniden aktar: çağrılar tekrar eklenmez, dosya ısı haritası için saklanır.";return;}
+var I=paIndex(),def=T.slice().sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;})[0].k;
+HXB={t:I.teams[R.d.hmt]?R.d.hmt:def,so:true,sel:{}};
+ROTS.forEach(function(r){R.d.p[r].hm.forEach(function(m,i){HXB.sel[r+":"+i]={no:String(m.no||"").trim(),cb:[{},{}]};});});
+var d=$("hxdlg");if(!d.open)d.showModal();hxRender();}
+function hxRender(){var d=$("hxdlg");if(!HXB||!d)return;var st=d.scrollTop,D=hxData();
+var h='<div class="row" style="align-items:center;position:sticky;top:-16px;background:var(--panel);padding:6px 0;z-index:2"><h3 style="margin:0">Toplu ısı haritası</h3><span class="lbl" style="margin:0">Her rotasyonun (pasör pozisyonu) her kutusu için oyuncuyu ve atak kodlarını seç; seçilen kutular tek seferde dolar.</span><span style="flex:1"></span>'
++'<label class="lbl" for="hxt" style="margin:0">Takım</label><select id="hxt">'+paTeams().map(function(T){return '<option value="'+esc(T.k)+'"'+(T.k===HXB.t?" selected":"")+'>'+esc(T.name)+' ('+Object.keys(T.ids).length+' maç)</option>';}).join("")+'</select>'
++'<label class="scl"><input type="checkbox" id="hxso"'+(HXB.so?" checked":"")+'> Sadece sideout</label><button id="hxok">Seçilenleri yerleştir</button><button id="hxx">Vazgeç</button></div>';
+if(D===false){d.innerHTML=h+'<p class="lbl">Scout dosyaları okunuyor...</p>';return;}
+if(!D){d.innerHTML=h;return;}
+var tot=0;
+ROTS.forEach(function(r){var P=R.d.p[r],byNo={};D.L.forEach(function(a){if(a.rot===r&&(!HXB.so||a.so))byNo[a.no]=(byNo[a.no]||0)+1;});
+var nos=Object.keys(byNo).sort(function(a,b){return +a-+b;});
+h+='<div class="hxr"><div class="hxp">P'+r+'</div><div class="hxg">';
+P.hm.forEach(function(m,i){var S=HXB.sel[r+":"+i],cc={};if(!S)S=HXB.sel[r+":"+i]={no:"",cb:[{},{}]};
+hxPick(D.L,r,S.no).forEach(function(a){cc[a.cb]=(cc[a.cb]||0)+1;});var codes=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]||(a<b?-1:1);});
+h+='<div class="hxc"><div class="hxh">HEAT MAP '+(i+1)+'</div><select data-hxno="'+r+':'+i+'"><option value="">Oyuncu seç</option>'+nos.map(function(no){var q=D.T.pl[no];return '<option value="'+esc(no)+'"'+(no===S.no?" selected":"")+'>'+esc(no+" "+((q&&q.name)||""))+' ('+byNo[no]+')</option>';}).join("")+'</select>';
+if(S.no&&!byNo[S.no])h+='<div class="lbl" style="color:var(--danger)">#'+esc(S.no)+' bu rotasyonda atak yok</div>';
+[0,1].forEach(function(k){Object.keys(S.cb[k]).forEach(function(c){if(!cc[c])delete S.cb[k][c];});var n=0;Object.keys(S.cb[k]).forEach(function(c){n+=cc[c];});if(n)tot++;
+ h+='<div class="hxk"><b>'+HKL[k]+'</b>'+(n?' <span class="lbl" style="display:inline;margin:0">'+n+' atak</span>':'')+'</div><div class="hxch">'+(S.no?(codes.length?codes.map(function(c){return '<button class="rb2'+(S.cb[k][c]?" on":"")+'" data-hxc="'+r+':'+i+':'+k+':'+esc(c)+'">'+esc(hmL(c))+' <small>'+cc[c]+'</small></button>';}).join(""):'<span class="lbl">atak yok</span>'):'<span class="lbl">önce oyuncu seç</span>')+'</div>';});
+h+='</div>';});
+h+='</div></div>';});
+h=h.replace('<button id="hxok">','<button id="hxok"'+(tot?'':' disabled')+'>').replace('Seçilenleri yerleştir</button>','Seçilenleri yerleştir'+(tot?' ('+tot+' kutu)':'')+'</button>');
+h+='<p class="lbl">Kod seçmediğin kutular değişmez; kutuda fotoğraf varsa yenisiyle değişir.</p>';
+d.innerHTML=h;d.scrollTop=st;}
+function hxApply(){var D=hxData();if(!D)return;var jobs=[];
+ROTS.forEach(function(r){R.d.p[r].hm.forEach(function(m,i){var S=HXB.sel[r+":"+i];if(!S||!S.no)return;var F=hxPick(D.L,r,S.no);
+[0,1].forEach(function(k){var ks=Object.keys(S.cb[k]);if(!ks.length)return;var L=F.filter(function(a){return S.cb[k][a.cb];});if(L.length)jobs.push({r:r,i:i,k:k,no:S.no,L:L,ks:ks});});});});
+if(!jobs.length)return;var fail=0,so=HXB.so,b=$("hxok");if(b){b.disabled=true;b.textContent="Hazırlanıyor... 0/"+jobs.length;}
+(function next(j){if(j>=jobs.length){R.d.hmt=HXB.t;HXB=null;$("hxdlg").close();save();rotRender();$("rerr").textContent=fail?fail+" ısı haritası oluşturulamadı ya da kaydedilemedi.":"";return;}
+var J=jobs[j],m=R.d.p[J.r].hm[J.i],q=D.T.pl[J.no],nm=(q&&q.name)||"";
+hmImage(J.L,J.no+" "+nm,J.ks.map(hmL).join(", ")+" · P"+J.r+(so?" · sideout":""),function(u){
+if(u){var old=m[HK[J.k]],nid=uid();IMG[nid]=u;if(imgSave()){m[HK[J.k]]=nid;if(old){delete IMG[old];imgSave();}m.no=J.no;if(!m.nm)m.nm=nm;}else{delete IMG[nid];fail++;}}else fail++;
+var bb=$("hxok");if(bb)bb.textContent="Hazırlanıyor... "+(j+1)+"/"+jobs.length;next(j+1);});})(0);}
+(function(){
+var d=document.createElement("dialog");d.id="hxdlg";d.style.cssText="width:min(1500px,96vw);max-height:92vh;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel);color:var(--text)";document.body.appendChild(d);
+d.addEventListener("close",function(){HXB=null;});
+d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!HXB)return;var a;
+if((a=b.getAttribute("data-hxc"))){var p=a.split(":"),S=HXB.sel[p[0]+":"+p[1]],k=+p[2],c=p.slice(3).join(":");if(S.cb[k][c])delete S.cb[k][c];else S.cb[k][c]=1;hxRender();return;}
+if(b.id==="hxok"){hxApply();return;}if(b.id==="hxx")d.close();});
+d.addEventListener("change",function(e){var t=e.target,a;if(!HXB)return;
+if(t.id==="hxt"){HXB.t=t.value;Object.keys(HXB.sel).forEach(function(k){HXB.sel[k].cb=[{},{}];});}
+else if(t.id==="hxso")HXB.so=t.checked;
+else if((a=t.getAttribute("data-hxno"))){HXB.sel[a]={no:t.value,cb:[{},{}]};}else return;hxRender();});
+$("tab-rot").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.getAttribute("data-hmbulk"))hxOpen();});
 })();
 /* ---- VIDEO MONTAGE: scout aksiyonlarından klip listesi, sırayla oynatma, sol üstte görsel, dosyaya kayıt ---- */
 var VM={t:"",ms:{},no:{},sk:{A:1},cb:{},ev:{},off:{},vids:{},list:[],cur:-1,auto:false,stop:null,src:null,pick:null,ov:"none",img:"",heat:"",hsig:"",rec:null};
