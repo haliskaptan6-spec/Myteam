@@ -3961,10 +3961,12 @@ var tcb=trA(x,a.cb);if(TAX[tcb]){var e0=ax?ax[i]:null;P.push({on:x.teams[a.tm]||
 var raw=tcb||"?",ck=CBA[raw]||raw,e=ax?ax[i]:null,sz=/[1-9]/.test(a.sz||"")?a.sz:"";
 if(sz&&ck!=="?"){var q=cz[ck]||(cz[ck]={});q[sz]=(q[sz]||0)+1;}
 (lab[ck]=lab[ck]||{})[raw]=1;
-L.push({on:x.teams[a.tm]||"?",cb:ck,sz:sz,ev:a.ev,so:so,rec:so?recEv:"",rot:e?(e[3]||0):0});});});
-/* her atak kodu, scoutta en sık başladığı bölgeye yazılır */
+L.push({on:x.teams[a.tm]||"?",cb:ck,raw:raw,sz:sz,ev:a.ev,so:so,rec:so?recEv:"",rot:e?(e[3]||0):0});});});
+/* her atak kodu, ana profilde (SCOUTING > Atak kodları) tanımlı zonuna yazılır (ör. C7 orta = 3);
+   profilde zonu yoksa scoutta en sık başladığı bölgeye */
 Object.keys(cz).forEach(function(c){best[c]=Object.keys(cz[c]).sort(function(p,q){return cz[c][q]-cz[c][p];})[0];});
-L.forEach(function(a){a.z=best[a.cb]||a.sz||"";});
+L.forEach(function(a){var pz=scZone(a.raw);if(pz)best[a.cb]=pz;});
+L.forEach(function(a){a.z=scZone(a.raw)||best[a.cb]||a.sz||"";});
 return {T:T,all:all,its:its,L:L,best:best,lab:lab,P:P,old:its.filter(function(x){return !(HMX[x.id]||{}).ax;}).length};}
 function taCourt(L,big){
 var Z={4:[0,0],3:[1,0],2:[2,0],7:[0,1],8:[1,1],9:[2,1],5:[0,2],6:[1,2],1:[2,2]},by={},n=0,mx=0;
@@ -3998,7 +4000,7 @@ D.its.forEach(function(x){var me=T.ids[x.id],ax=(HMX[x.id]||{}).ax,cur=null;
       cur={on:x.teams[a.tm]||"?",tm:a.tm,k:x.id+":"+i,g:x.id+"|"+a.st+"|R"+a.tm,z:/[1-9]/.test(a.ez||"")?a.ez:"",sz:a.sz||"",ez:a.ez||"",ev:a.ev,rot:e?(e[3]||0):0,sb:e?e[0]:"",cs:e?e[1]:0,ce:e?e[2]:0,cb:"",att:null,done:false};L.push(cur);return;}
     if(!cur||cur.done)return;
     if(a.tm!==cur.tm){cur.done=true;return;} /* top karşıya geçti: bu karşılamadan atak çıkmadı */
-    if(a.sk==="A"){var raw=trA(x,a.cb)||"?",ck=CBA[raw]||raw;cur.att={cb:ck,ev:a.ev,tip:!!TAX[raw],z:D.best[ck]||(/[1-9]/.test(a.sz||"")?a.sz:"")};cur.done=true;}
+    if(a.sk==="A"){var raw=trA(x,a.cb)||"?",ck=CBA[raw]||raw;cur.att={cb:ck,ev:a.ev,tip:!!TAX[raw],z:scZone(raw)||D.best[ck]||(/[1-9]/.test(a.sz||"")?a.sz:"")};cur.done=true;}
   });});
 /* ısı haritası noktaları: koordinat varsa koordinat, yoksa zon ve alt zon (ataktaki gibi) */
 var P=hmPts(L);L.forEach(function(r,i){r.p=P[i];
@@ -5032,7 +5034,7 @@ if(sv&&sv.ok&&a.cs&&a.ce){var s=xy(a.cs,sv.v),e=xy(a.ce,sv.v);if(s[1]<440&&e[1]>
 if(p&&((/[1-9]/.test(a.sz)&&+a.sz!==ozone(p.a))||(/[1-9]/.test(a.ez)&&+a.ez!==zone(p.b))))p=null;
 var viaC=!!p;if(!p)p=byZone(a);
 if(p){if(viaC)nC++;else nZ++;}
-var sp1=p&&scStart(a.cb);if(sp1)p.a=sp1;else if(p&&STARTC[a.cb])p.a=STARTC[a.cb].slice();else if(p&&COMBO[a.cb]&&START[COMBO[a.cb]])p.a=START[COMBO[a.cb]].slice();
+var sp1=p&&scStart(a.cb),pz=scZone(a.cb);if(sp1)p.a=sp1;else if(p&&STARTC[a.cb])p.a=STARTC[a.cb].slice();else if(p&&COMBO[a.cb]&&START[COMBO[a.cb]])p.a=START[COMBO[a.cb]].slice();else if(p&&pz&&ozone(p.a)!==+pz){var zk=({4:"4",2:"2",8:"pipe",7:"Q",3:"kısa"})[pz],zs=zk&&START[zk]?START[zk].slice():ctr(+pz,false);if(zs)p.a=zs;}
 if(!p){skip.nocoord++;sk.push({why:"Atağın başlangıç/bitiş bölgesi okunamadı (bölge: "+a.sz+"→"+a.ez+", koordinat: "+a.cs+"→"+a.ce+")",r:a.r,e:a.e,a:a.a});return;}
 if([1,6,5,4,3,2].indexOf(a.rot)<0){skip.nocoord++;sk.push({why:"Pasörün pozisyonu okunamadı (rot="+a.rot+")",r:a.r,e:a.e,a:a.a});return;}
 var kk=COMBO[a.cb];if(!kk&&a.cb&&!/^[~\s]*$/.test(a.cb)){var u=ucb[a.cb]||(ucb[a.cb]={n:0,ex:a.a});u.n++;}
@@ -6040,6 +6042,8 @@ h+='<line x1="146" y1="440" x2="534" y2="440" stroke="var(--text)" stroke-width=
 p.atk.forEach(function(e,i){if(e.x==null)return;var on=i===SCSEL;h+='<g data-scdot="'+i+'" style="cursor:pointer"><circle cx="'+e.x+'" cy="'+e.y+'" r="'+(on?13:9)+'" fill="'+esc(e.k||"#2a5bd7")+'" stroke="'+(on?"#fff":"var(--panel)")+'" stroke-width="'+(on?3:2)+'"/><text x="'+e.x+'" y="'+(e.y-15)+'" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:4">'+esc(e.c)+'</text></g>';});
 h+='</svg><div class="row" style="margin-top:8px">'+(a&&a.x!=null?'<button data-scposx="1">Bu kodun noktasını kaldır</button>':'')+(a?'<button data-scposc="1">Seçimi bırak</button>':'')+'</div><p class="lbl" style="margin:6px 0 0">Bu noktalar Rotation Detail ve ısı haritalarında atak oklarının başlangıcı olarak kullanılır (ana profilin kodlarında).</p></div>';
 return h;}
+/* Atak kodunun bölgesi: ana profilde (SCOUTING > Atak kodları) tanımlı zon (ör. C7 orta = 3). Analizlerde scouttaki başlangıç zonu yerine bu kullanılır. */
+function scZone(code){var M=app.sc&&scMain();if(!M||!code)return "";code=String(code).toUpperCase();var e=M.atk.filter(function(q){return q.c&&q.c.toUpperCase()===code&&q.z;})[0];return e?String(e.z):"";}
 function scStart(code){/* ana profildeki başlangıç noktası, atak yapan takım üstte olacak şekilde (Rotation Detail koordinatı) */var M=app.sc&&scMain();if(!M||!code)return null;var e=M.atk.filter(function(q){return q.c===code&&q.x!=null;})[0];return e?[680-e.x,880-e.y]:null;}
 function scRender(){
 if(typeof SC_TABS==="undefined")return;scFix();var s=app.sc,p=scProf(),el=$("sc-body");if(!el)return;
