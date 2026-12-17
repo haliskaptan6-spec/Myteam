@@ -4135,6 +4135,10 @@ if(!D.L.length){el.innerHTML=h+'<div class="empty" style="margin-top:10px">Bu se
 if(TA.who==="each"){
 var g={},ord=[];D.L.forEach(function(a){if(!g[a.on]){g[a.on]=[];ord.push(a.on);}g[a.on].push(a);});
 h+='<h2 class="hsub" style="margin-top:12px">Rakiplerin '+esc(T.name)+' takımına karşı atak dağılımı</h2><div class="tag">'+ord.map(function(nm){return '<div class="pac"><h3>'+esc(nm)+'</h3>'+taPair(g[nm],true,rl)+'</div>';}).join("")+'</div>';
+if(ord.indexOf(TA.rop)<0)TA.rop=ord[0];
+var Lo=g[TA.rop],hasR=Lo.some(function(a){return a.rot;});
+h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyonuna göre: '+esc(TA.rop)+'</h2><div class="row" style="margin-bottom:6px"><span class="lbl">Rakip</span>'+ord.map(function(nm){return '<button class="rb2'+(nm===TA.rop?" on":"")+'" data-tarop="'+esc(nm)+'">'+esc(nm.slice(0,24))+' <small>'+g[nm].length+'</small></button>';}).join("")+'</div>'
++(hasR?'<div class="tag sm">'+ROTS.map(function(r){var Lr=Lo.filter(function(a){return a.rot===r;});return '<div class="pac"><h3>P'+r+'</h3>'+taPair(Lr,false,"")+'</div>';}).join("")+'</div>':'<div class="empty">Pasör pozisyonu okunamadı: scout dosyaları bu cihazda saklı değil. SCOUTLAR bölümünden yeniden yükle.</div>');
 }else{
 h+='<h2 class="hsub" style="margin-top:12px">'+(opp?'Rakiplerin '+esc(T.name)+' takımına karşı atak dağılımı (toplam)':esc(T.name)+' atak dağılımı')+'</h2><div class="pac" style="max-width:900px">'+taPair(D.L,true,rl)+'</div>';
 var hasRot=D.L.some(function(a){return a.rot;});
@@ -4151,13 +4155,14 @@ h+='<h2 class="hsub" style="margin-top:14px">Pasör plasesi (PR, VA)</h2><div cl
 var ct={};D.L.forEach(function(a){var o=ct[a.cb]||(ct[a.cb]={n:0,so:0,k:0,e:0});o.n++;if(a.so)o.so++;if(a.ev==="#")o.k++;if(a.ev==="="||a.ev==="/")o.e++;});
 h+='<h2 class="hsub" style="margin-top:14px">Atak kodları ve yazıldıkları bölge</h2><div class="tw"><table class="rvt"><thead><tr><th>Kod</th><th>Bölge</th><th>Atak</th><th>Sideout</th><th>Devam eden</th><th>Sayı %</th><th>Verim %</th></tr></thead><tbody>'+Object.keys(ct).sort(function(a,b){return ct[b].n-ct[a].n;}).map(function(c){var o=ct[c];return '<tr><th>'+esc(hmL2(c))+'</th><td>'+(D.best[c]||'<span class="lbl">yok</span>')+'</td><td>'+o.n+'</td><td>'+o.so+'</td><td>'+(o.n-o.so)+'</td><td>'+rvF(rvPct(o.k,o.n))+'</td><td>'+rvF(rvPct(o.k-o.e,o.n))+'</td></tr>';}).join("")+'</tbody></table></div>';
 var noz=D.L.filter(function(a){return !a.z;}).length;
-h+='<p class="lbl" style="margin-top:10px;font-size:12px">Yüzde: o bölgeden yapılan atakların, o sahadaki tüm ataklara oranı. Sideout: servisi karşılayan takımın rallideki ilk atağı; devam eden oyun: diğer bütün ataklar. Her atak kodu, scoutta en sık başladığı bölgeye yazılır. Karşılama değeri yalnızca sideout sahasını süzer.'+' PR ve VA kodlu ataklar (pasör plasesi) sahalara ve yüzdelere girmez, ayrı tabloda gösterilir.'+(noz?' '+noz+' atağın başlangıç bölgesi scoutta yok, sahada gösterilmedi.':'')+(D.old?' '+D.old+' maçın scout dosyası bu cihazda saklı değil; o maçlar pasör pozisyonu detayına girmez.':'')+'</p>';
+h+='<p class="lbl" style="margin-top:10px;font-size:12px">Yüzde: o bölgeden yapılan atakların, o sahadaki tüm ataklara oranı. Sideout: servisi karşılayan takımın rallideki ilk atağı; devam eden oyun: diğer bütün ataklar. Her atak kodu, SCOUTING > Atak kodları\'ndaki (ana profil) zonuna yazılır; profilde zonu yoksa scoutta en sık başladığı bölgeye. Karşılama değeri yalnızca sideout sahasını süzer.'+' PR ve VA kodlu ataklar (pasör plasesi) sahalara ve yüzdelere girmez, ayrı tabloda gösterilir.'+(noz?' '+noz+' atağın başlangıç bölgesi scoutta yok, sahada gösterilmedi.':'')+(D.old?' '+D.old+' maçın scout dosyası bu cihazda saklı değil; o maçlar pasör pozisyonu detayına girmez.':'')+'</p>';
 el.innerHTML=h;}
 (function(){
 var root=$("hs-ta");
 root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
 if(b.id==="tadoc"){taDocOpen();return;}
 if((a=b.getAttribute("data-tatab"))){TA.tab=a;taRender();return;}
+if((a=b.getAttribute("data-tarop"))!==null){TA.rop=a;taRender();return;}
 if((a=b.getAttribute("data-tarp"))!==null){TA.rp=+a;taRender();return;}
 if((a=b.getAttribute("data-tarz"))){if(a==="ALL")TA.rz={};else if(TA.rz[a])delete TA.rz[a];else TA.rz[a]=1;taRender();return;}
 if((a=b.getAttribute("data-tams"))){if(a==="ALL")TA.ms={};else if(TA.ms[a])delete TA.ms[a];else TA.ms[a]=1;taRender();return;}
