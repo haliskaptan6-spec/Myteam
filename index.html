@@ -4148,10 +4148,17 @@ var keep=TA.rec;TA.rec={};Object.keys(TB.rec).forEach(function(k){TA.rec[k]=1;})
 var rl=rvOn(TA.rec)?" · karşılama "+Object.keys(TA.rec).join(" "):"",pos=["T"].concat(ROTS).filter(function(k){return TB.pos[k];});
 var tmp=document.createElement("div");tmp.style.cssText="position:absolute;left:-9999px;top:0;width:900px";document.body.appendChild(tmp);
 var m=[{t:"title",v:D.T.name+" · Rakipler ayrı ayrı · pasör pozisyonu"},{t:"meta",v:"Maçlar: "+(rvOn(TA.ms)?Object.keys(TA.ms).length+" seçili":"tümü")+(rl?rl:" · karşılama: tümü")+" · pozisyon: "+pos.map(function(k){return k==="T"?"toplam":"P"+k;}).join(", ")+" · Rapor tarihi "+new Date().toLocaleDateString("tr-TR")}];
-ops.forEach(function(nm){var L=D.L.filter(function(a){return a.on===nm;});m.push({t:"h",v:nm});
- pos.forEach(function(k){var Lr=k==="T"?L:L.filter(function(a){return a.rot===k;});m.push({t:"h4",v:k==="T"?"Toplam (tüm pozisyonlar)":"P"+k});
+/* her rakip × pozisyon kendi sayfasında: başlık + iki saha yan yana */
+function court(A){if(!A.length)return null;tmp.innerHTML=taCourt(A,true);var v=taSvg(tmp.firstChild);if(v){v.h=Math.round(v.h*285/v.w);v.w=285;v.v=v.v.replace(/ width="\d+" height="\d+"/,' width="285" height="'+v.h+'"');}return v;}
+var first=true;
+ops.forEach(function(nm){var L=D.L.filter(function(a){return a.on===nm;});
+ pos.forEach(function(k){var Lr=k==="T"?L:L.filter(function(a){return a.rot===k;});
+  if(!first)m.push({t:"pb"});first=false;
+  m.push({t:"h",v:nm+" · "+(k==="T"?"Toplam (tüm pozisyonlar)":"Pasör P"+k)});
   if(!Lr.length){m.push({t:"p",v:"Bu pozisyonda atak yok."});return;}
-  tmp.innerHTML=taPair(Lr,true,rl);taWalk(tmp.firstChild,m);});});
+  var so=Lr.filter(function(a){return a.so&&(!rvOn(TA.rec)||TA.rec[a.rec]);}),tr=Lr.filter(function(a){return !a.so;});
+  m.push({t:"duo",L:[{h:"Sideout"+rl,svg:court(so),st:so.length?taStat(so):""},{h:"Devam eden oyun",svg:court(tr),st:tr.length?taStat(tr):""}]});
+  m.push({t:"p",v:"Bu sayfada "+Lr.length+" atak · sayı %"+rvF(rvPct(Lr.filter(function(a){return a.ev==="#";}).length,Lr.length))});});});
 document.body.removeChild(tmp);TA.rec=keep;msg.textContent="Hazırlanıyor...";
 var tr={"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"},fn=("Team-Analysis-Rakipler-"+D.T.name).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return tr[c];}).replace(/[^A-Za-z0-9.-]+/g,"_")+".docx";
 prDocx(m,null,function(u8){download(fn,new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");msg.textContent=fn+" indirildi.";});}
@@ -4351,7 +4358,7 @@ el.innerHTML=h+'<div id="prpw">'+prHtml(m,PRH.url)+'</div></div>';}
 function prSvgPng(svg,w,h,cb){var im=new Image(),sc=2;im.onload=function(){var c=document.createElement("canvas");c.width=w*sc;c.height=h*sc;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);cb(b64bytes(c.toDataURL("image/png")));};im.onerror=function(){cb(null);};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}
 function prDocx(m,heatUrl,done){
 var media=[],jobs=[];
-m.forEach(function(b){if(b.t==="svg")jobs.push(b);});
+m.forEach(function(b){if(b.t==="svg")jobs.push(b);if(b.t==="duo")b.L.forEach(function(c){if(c.svg)jobs.push(c.svg);});});
 var left=jobs.length;function next(){if(--left<=0)build();}
 if(!left)build();
 jobs.forEach(function(b){prSvgPng(b.v,b.w,b.h,function(u){b.png=u;next();});});
@@ -4375,6 +4382,10 @@ m.forEach(function(b){
   else if(b.t==="p")body+=para(run(b.v,{b:b.b,sz:20}));
   else if(b.t==="note")body+=b.v.split("\n").map(function(l){return para(run(l,{sz:20}),{sh:"F3F7FB"});}).join("");
   else if(b.t==="table")body+=table(b.head,b.rows);
+  else if(b.t==="pb")body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  else if(b.t==="duo"){/* iki saha yan yana, kenarlıksız tablo */
+    body+='<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="4680"/><w:gridCol w:w="4680"/></w:tblGrid><w:tr>'+b.L.map(function(c){
+      return '<w:tc><w:tcPr><w:tcW w:w="4680" w:type="dxa"/></w:tcPr>'+para(run(c.h,{b:1,sz:20,c:"14365A"}))+(c.svg?para(img(c.svg.png,"png",c.svg.w,c.svg.h)):para(run("Atak yok",{sz:20,c:"5B6B7B"})))+para(run(c.st||"",{sz:18,c:"5B6B7B"}))+'</w:tc>';}).join("")+'</w:tr></w:tbl>';}
   else if(b.t==="svg"){body+=para(img(b.png,"png",b.w,b.h))+para(run(b.cap,{sz:16,c:"5B6B7B"}));}
   else if(b.t==="img"&&b.url){body+=para(img(b64bytes(b.url),"jpeg",b.w,b.h));}
   else if(b.t==="heat"&&heatUrl){body+=para(img(b64bytes(heatUrl),"jpeg",440,466))+para(run(b.cap,{sz:16,c:"5B6B7B"}));}
