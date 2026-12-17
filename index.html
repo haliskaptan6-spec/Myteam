@@ -4115,8 +4115,48 @@ secs.forEach(function(sc,i){if(!pick[i])return;m.push({t:"h",v:sc.t});sc.nodes.f
 if(secs.note)m.push({t:"p",v:secs.note});
 var tr={"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"},nm=("Team-Analysis-"+tab+"-"+tn).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return tr[c];}).replace(/[^A-Za-z0-9.-]+/g,"_")+".docx";
 prDocx(m,null,function(u8){download(nm,new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");msg.textContent=nm+" indirildi.";});}
+/* ---- TEAM ANALYSIS: rakipler ayrı ayrı toplu Word raporu. Takım, rakipler, karşılama değeri ve pasör pozisyonları seçilir. ---- */
+var TB=null; /* {op:{rakip:1}, rec:{değer:1}, pos:{1..6,T:1}} */
+function tbOpen(){var d=$("tbdlg");
+if(!d){d=document.createElement("dialog");d.id="tbdlg";d.style.cssText="width:min(720px,94vw);max-height:90vh;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);color:var(--text)";document.body.appendChild(d);
+  d.addEventListener("close",function(){TB=null;});
+  d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!TB)return;var a;
+    if((a=b.getAttribute("data-tbk"))){var p=a.split(":"),g=TB[p[0]],k=p.slice(1).join(":");if(g[k])delete g[k];else g[k]=1;tbRender();return;}
+    if((a=b.getAttribute("data-tball"))){var D=taData(),src=a==="op"?tbOpps(D):a==="rec"?RVE:["T"].concat(ROTS.map(String));var on=src.every(function(k){return TB[a][k];});TB[a]={};if(!on)src.forEach(function(k){TB[a][k]=1;});tbRender();return;}
+    if(b.id==="tbx"){d.close();return;}if(b.id==="tbgo")tbGo();});
+  d.addEventListener("change",function(e){if(e.target.id==="tbt"&&TB){TA.t=e.target.value;TA.ms={};TB.op=null;taRender();tbRender();}});}
+var o={};Object.keys(TA.rec).forEach(function(k){o[k]=1;});
+TB={op:null,rec:o,pos:{T:1,1:1,6:1,5:1,4:1,3:1,2:1}};if(!d.open)d.showModal();tbRender();}
+function tbOpps(D){var ord=[];if(D)D.L.forEach(function(a){if(ord.indexOf(a.on)<0)ord.push(a.on);});return ord;}
+function tbRender(){var d=$("tbdlg");if(!d||!TB)return;var D=taData();
+var h='<h3 style="margin:0 0 4px">Toplu rapor: rakipler ayrı ayrı</h3><p class="lbl" style="margin:0 0 10px">Seçtiğin her rakip için seçtiğin pasör pozisyonlarının sahaları (sideout ve devam eden oyun) tek Word dosyasına yazılır. Karşılama değeri sideout sahasını süzer.</p>'
++'<div class="row"><label class="lbl" for="tbt">Takım</label><select id="tbt">'+paTeams().map(function(T){return '<option value="'+esc(T.k)+'"'+(T.k===TA.t?" selected":"")+'>'+esc(T.name)+' ('+Object.keys(T.ids).length+' maç)</option>';}).join("")+'</select></div>';
+if(D===false){d.innerHTML=h+'<p class="lbl">Scout dosyaları okunuyor...</p>';return;}
+if(!D){d.innerHTML=h;return;}
+if(TA.who!=="each"){TA.who="each";taRender();D=taData();}
+var ops=tbOpps(D),cnt={};D.L.forEach(function(a){cnt[a.on]=(cnt[a.on]||0)+1;});
+if(!TB.op){TB.op={};ops.forEach(function(k){TB.op[k]=1;});}
+function grp(key,lab,items,txt){return '<div style="margin-top:12px"><b>'+lab+'</b> <button data-tball="'+key+'" style="padding:1px 8px;font-size:12px">Hepsi / hiçbiri</button><div class="row" style="margin-top:4px">'+items.map(function(k){return '<button class="rb2'+(TB[key][k]?" on":"")+'" data-tbk="'+key+':'+esc(k)+'">'+txt(k)+'</button>';}).join("")+'</div></div>';}
+h+=grp("op","Rakipler",ops,function(k){return esc(k.slice(0,26))+' <small>'+cnt[k]+'</small>';});
+h+=grp("rec","Karşılama değeri (sideout) <span class=\"lbl\" style=\"display:inline\">hiçbiri seçili değilse hepsi</span>",RVE,function(k){return esc(k);});
+h+=grp("pos","Pasör pozisyonu",["T"].concat(ROTS.map(String)),function(k){return k==="T"?"Toplam (tüm pozisyonlar)":"P"+k;});
+var n=Object.keys(TB.op).filter(function(k){return ops.indexOf(k)>=0;}).length,np=Object.keys(TB.pos).length;
+h+='<div class="row" style="margin-top:14px"><button id="tbgo" style="font-weight:800"'+(n&&np?"":" disabled")+'>Word raporu oluştur ('+n+' rakip × '+np+' saha grubu)</button><button id="tbx">Kapat</button></div><p class="lbl" id="tbmsg" style="margin:6px 0 0"></p>';
+d.innerHTML=h;}
+function tbGo(){var D=taData(),msg=$("tbmsg");if(!D)return;var ops=tbOpps(D).filter(function(k){return TB.op[k];});
+var keep=TA.rec;TA.rec={};Object.keys(TB.rec).forEach(function(k){TA.rec[k]=1;});
+var rl=rvOn(TA.rec)?" · karşılama "+Object.keys(TA.rec).join(" "):"",pos=["T"].concat(ROTS).filter(function(k){return TB.pos[k];});
+var tmp=document.createElement("div");tmp.style.cssText="position:absolute;left:-9999px;top:0;width:900px";document.body.appendChild(tmp);
+var m=[{t:"title",v:D.T.name+" · Rakipler ayrı ayrı · pasör pozisyonu"},{t:"meta",v:"Maçlar: "+(rvOn(TA.ms)?Object.keys(TA.ms).length+" seçili":"tümü")+(rl?rl:" · karşılama: tümü")+" · pozisyon: "+pos.map(function(k){return k==="T"?"toplam":"P"+k;}).join(", ")+" · Rapor tarihi "+new Date().toLocaleDateString("tr-TR")}];
+ops.forEach(function(nm){var L=D.L.filter(function(a){return a.on===nm;});m.push({t:"h",v:nm});
+ pos.forEach(function(k){var Lr=k==="T"?L:L.filter(function(a){return a.rot===k;});m.push({t:"h4",v:k==="T"?"Toplam (tüm pozisyonlar)":"P"+k});
+  if(!Lr.length){m.push({t:"p",v:"Bu pozisyonda atak yok."});return;}
+  tmp.innerHTML=taPair(Lr,true,rl);taWalk(tmp.firstChild,m);});});
+document.body.removeChild(tmp);TA.rec=keep;msg.textContent="Hazırlanıyor...";
+var tr={"ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U"},fn=("Team-Analysis-Rakipler-"+D.T.name).replace(/[çÇğĞıİöÖşŞüÜ]/g,function(c){return tr[c];}).replace(/[^A-Za-z0-9.-]+/g,"_")+".docx";
+prDocx(m,null,function(u8){download(fn,new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");msg.textContent=fn+" indirildi.";});}
 function taRender(){
-var el=$("ta-body");if(!el)return;
+var el=$("ta-body");if(!el)return;if($("tbdlg")&&$("tbdlg").open&&TB)setTimeout(tbRender,0);
 if(!paTeams().length){el.innerHTML='<div class="empty">Analiz için önce SCOUTLAR bölümünden (ya da Rotation Detail sayfasından) scout yükle.</div>';return;}
 var D=taData();
 if(D===false){el.innerHTML='<div class="empty">Scout dosyaları okunuyor...</div>';return;}
@@ -4137,7 +4177,7 @@ var g={},ord=[];D.L.forEach(function(a){if(!g[a.on]){g[a.on]=[];ord.push(a.on);}
 h+='<h2 class="hsub" style="margin-top:12px">Rakiplerin '+esc(T.name)+' takımına karşı atak dağılımı</h2><div class="tag">'+ord.map(function(nm){return '<div class="pac"><h3>'+esc(nm)+'</h3>'+taPair(g[nm],true,rl)+'</div>';}).join("")+'</div>';
 if(ord.indexOf(TA.rop)<0)TA.rop=ord[0];
 var Lo=g[TA.rop],hasR=Lo.some(function(a){return a.rot;});
-h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyonuna göre: '+esc(TA.rop)+'</h2><div class="row" style="margin-bottom:6px"><span class="lbl">Rakip</span>'+ord.map(function(nm){return '<button class="rb2'+(nm===TA.rop?" on":"")+'" data-tarop="'+esc(nm)+'">'+esc(nm.slice(0,24))+' <small>'+g[nm].length+'</small></button>';}).join("")+'</div>'
+h+='<h2 class="hsub" style="margin-top:14px">Pasör pozisyonuna göre: '+esc(TA.rop)+'</h2><div class="row" style="margin-bottom:6px"><button id="tabulk" style="font-weight:800;border-color:var(--accent);color:var(--accent)">Toplu rapor (rakip · karşılama · pozisyon)</button><span class="lbl">Rakip</span>'+ord.map(function(nm){return '<button class="rb2'+(nm===TA.rop?" on":"")+'" data-tarop="'+esc(nm)+'">'+esc(nm.slice(0,24))+' <small>'+g[nm].length+'</small></button>';}).join("")+'</div>'
 +(hasR?'<div class="tag sm">'+ROTS.map(function(r){var Lr=Lo.filter(function(a){return a.rot===r;});return '<div class="pac"><h3>P'+r+'</h3>'+taPair(Lr,false,"")+'</div>';}).join("")+'</div>':'<div class="empty">Pasör pozisyonu okunamadı: scout dosyaları bu cihazda saklı değil. SCOUTLAR bölümünden yeniden yükle.</div>');
 }else{
 h+='<h2 class="hsub" style="margin-top:12px">'+(opp?'Rakiplerin '+esc(T.name)+' takımına karşı atak dağılımı (toplam)':esc(T.name)+' atak dağılımı')+'</h2><div class="pac" style="max-width:900px">'+taPair(D.L,true,rl)+'</div>';
@@ -4161,6 +4201,7 @@ el.innerHTML=h;}
 var root=$("hs-ta");
 root.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
 if(b.id==="tadoc"){taDocOpen();return;}
+if(b.id==="tabulk"){tbOpen();return;}
 if((a=b.getAttribute("data-tatab"))){TA.tab=a;taRender();return;}
 if((a=b.getAttribute("data-tarop"))!==null){TA.rop=a;taRender();return;}
 if((a=b.getAttribute("data-tarp"))!==null){TA.rp=+a;taRender();return;}
